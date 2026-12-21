@@ -1184,6 +1184,276 @@
       }
       .ch-topic b, .ch-topic span { unicode-bidi: isolate; overflow-wrap: anywhere; }
     </style>
+<style id="tm-layer">
+      /* ===== Teaching-method layer =====
+         Every lesson, every track, every level — one flow:
+         ١ شوف الموقف ← ٢ اتدرب ← ٣ استخدم بنفسك ← ٤ راجع
+         Plus per-level can-do outcomes on the path and home plan.
+         Same cosmic theme; works in light and dark via the vars. */
+      .tm-hide { display: none !important; }
+      .tm-ic {
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 1.15em; height: 1.15em; flex: 0 0 auto; vertical-align: -0.22em;
+      }
+      .tm-ic svg { width: 100%; height: 100%; display: block; }
+
+      /* --- Lesson phase bar --- */
+      #tm-phasebar {
+        margin-top: 14px; padding: 14px;
+        border-radius: 24px; background: var(--surface); color: var(--text);
+        border: 1px solid var(--border); box-shadow: var(--shadow);
+        -webkit-backdrop-filter: var(--glass-blur);
+        backdrop-filter: var(--glass-blur);
+      }
+      .tm-method {
+        display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px;
+        font-weight: 800; font-size: 0.92rem; color: var(--dim);
+      }
+      .tm-method .tm-goal {
+        margin-inline-start: auto; padding: 3px 12px; border-radius: 999px;
+        background: var(--accent-soft); color: var(--accent);
+        font-size: 0.85rem; white-space: nowrap;
+      }
+      .tm-phases {
+        display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+        margin-top: 12px; list-style: none;
+      }
+      .tm-phase {
+        width: 100%; min-height: 64px; padding: 8px 4px; cursor: pointer;
+        display: flex; flex-direction: column; align-items: center; gap: 4px;
+        border-radius: 18px; font-family: inherit; color: var(--dim);
+        background: var(--surface-alt); border: 1.5px solid var(--border);
+        font-weight: 800; font-size: 0.88rem; line-height: 1.35;
+      }
+      .tm-phase .tm-num {
+        width: 30px; height: 30px; border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        font-weight: 900; font-size: 0.95rem; color: var(--accent);
+        background: var(--accent-soft); border: 1.5px solid var(--border);
+      }
+      .tm-phase .tm-num .tm-ic { width: 1rem; height: 1rem; vertical-align: 0; }
+      .tm-phase.visited { color: var(--text); }
+      .tm-phase.visited .tm-num {
+        background-image: linear-gradient(140deg, #059669, #0e7490);
+        color: #fff; border-color: transparent;
+      }
+      .tm-phase.now {
+        color: #fff; border-color: transparent;
+        background-image: linear-gradient(140deg, #7c3aed, #0e7490);
+        box-shadow: 0 8px 24px rgba(124, 58, 237, 0.45);
+      }
+      .tm-phase.now .tm-num {
+        background: #fff; color: #5b21b6; border-color: #fff;
+      }
+      .tm-progress {
+        height: 8px; border-radius: 999px; background: var(--track);
+        overflow: hidden; margin-top: 12px;
+      }
+      .tm-progress > div {
+        height: 100%; border-radius: 999px;
+        background-image: linear-gradient(90deg, #2dd4bf, #8b5cf6);
+        transition: width 0.35s ease;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .tm-progress > div { transition: none; }
+      }
+
+      /* --- Phase banner: where am I, what do I do --- */
+      #tm-banner {
+        display: flex; gap: 12px; align-items: flex-start;
+        margin-top: 14px; padding: 16px;
+        border-radius: 24px; color: #fff;
+        background-image: var(--hero); box-shadow: var(--shadow);
+      }
+      #tm-banner .tm-banner-ic {
+        width: 48px; height: 48px; flex: 0 0 auto; border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        background: rgba(255, 255, 255, 0.16);
+        border: 1.5px solid rgba(255, 255, 255, 0.45); font-size: 1.35rem;
+      }
+      #tm-banner .tm-banner-ic .tm-ic { vertical-align: 0; }
+      #tm-banner small { font-weight: 800; opacity: 0.85; font-size: 0.85rem; }
+      #tm-banner h3 { font-size: 1.3rem; font-weight: 900; line-height: 1.35; }
+      #tm-banner p { margin-top: 2px; line-height: 1.75; opacity: 0.95; }
+
+      /* --- Situation dialogue (phase 1) --- */
+      #tm-situation, #tm-review {
+        margin-top: 14px; padding: clamp(16px, 4vw, 22px);
+        border-radius: 24px; background: var(--surface); color: var(--text);
+        border: 1px solid var(--border); box-shadow: var(--shadow);
+        -webkit-backdrop-filter: var(--glass-blur);
+        backdrop-filter: var(--glass-blur);
+      }
+      #tm-situation h3, #tm-review h3 {
+        display: flex; align-items: center; gap: 8px;
+        font-size: 1.12rem; font-weight: 900;
+      }
+      #tm-situation .tm-scenario { margin-top: 6px; line-height: 1.85; color: var(--dim); }
+      .tm-dialogue { display: grid; gap: 8px; margin-top: 14px; }
+      .tm-line {
+        display: flex; align-items: center; gap: 10px;
+        padding: 10px 14px; border-radius: 16px;
+        background: var(--surface-alt); border: 1px solid var(--border);
+        direction: ltr; text-align: left; unicode-bidi: isolate;
+      }
+      .tm-line.you { background: var(--accent-soft); }
+      .tm-line .tm-speaker {
+        flex: 0 0 auto; font-size: 0.72rem; font-weight: 900;
+        text-transform: uppercase; letter-spacing: 0.04em; color: var(--dim);
+        min-width: 52px;
+      }
+      .tm-line .tm-text { flex: 1 1 auto; min-width: 0; font-weight: 600; line-height: 1.6; overflow-wrap: anywhere; }
+      .tm-listen {
+        flex: 0 0 auto; width: 40px; height: 40px; border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        cursor: pointer; color: var(--accent); background: var(--surface);
+        border: 1.5px solid var(--border); font-size: 1.05rem;
+      }
+      .tm-listen .tm-ic { vertical-align: 0; }
+      .tm-play-all {
+        margin-top: 14px; width: 100%; min-height: 50px; cursor: pointer;
+        border-radius: 16px; border: none; font-family: inherit;
+        font-weight: 900; font-size: 1rem; color: #fff;
+        background-image: linear-gradient(140deg, #7c3aed, #0e7490);
+        box-shadow: 0 8px 24px rgba(124, 58, 237, 0.4);
+      }
+
+      /* --- Review card (phase 4) --- */
+      #tm-review p { margin-top: 6px; line-height: 1.85; color: var(--dim); }
+      .tm-review-btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+      .tm-review-btns button {
+        flex: 1 1 160px; min-height: 50px; padding: 8px 14px; cursor: pointer;
+        border-radius: 16px; font-family: inherit; font-weight: 900;
+        color: var(--accent); background: var(--accent-soft);
+        border: 1.5px solid var(--border); line-height: 1.5;
+      }
+      .tm-review-btns button.primary {
+        color: #fff; border-color: transparent;
+        background-image: linear-gradient(140deg, #7c3aed, #0e7490);
+      }
+      .tm-review-btns button:disabled { opacity: 0.55; cursor: default; }
+
+      /* --- Phase prev / next --- */
+      #tm-phase-nav { display: flex; gap: 10px; margin-top: 16px; align-items: stretch; }
+      #tm-phase-nav button {
+        min-height: 54px; padding: 10px 18px; cursor: pointer;
+        border-radius: 18px; font-family: inherit; font-weight: 900;
+        font-size: 1rem; line-height: 1.5;
+      }
+      .tm-prev {
+        color: var(--accent); background: var(--surface);
+        border: 1.5px solid var(--border);
+      }
+      .tm-prev:disabled { opacity: 0.4; cursor: default; }
+      .tm-next {
+        flex: 1 1 auto; color: #fff; border: none;
+        background-image: linear-gradient(140deg, #7c3aed, #0e7490);
+        box-shadow: 0 10px 28px rgba(124, 58, 237, 0.45);
+      }
+      .tm-final-note {
+        flex: 1 1 auto; display: flex; align-items: center; justify-content: center;
+        text-align: center; padding: 10px 14px; border-radius: 18px;
+        background: var(--accent-soft); color: var(--text);
+        font-weight: 800; line-height: 1.7;
+      }
+
+      /* --- Level outcomes: المفروض تعرفه في آخر كل مستوى --- */
+      #tm-levels, #tm-home-level {
+        border-radius: 28px; padding: clamp(18px, 4.5vw, 26px);
+        background: var(--surface); color: var(--text);
+        border: 1px solid var(--border); box-shadow: var(--shadow);
+        -webkit-backdrop-filter: var(--glass-blur);
+        backdrop-filter: var(--glass-blur);
+      }
+      #tm-levels { margin-top: 14px; }
+      .cx-home > #tm-home-level { order: 2; }
+      .tm-levels-head { display: flex; gap: 14px; align-items: flex-start; }
+      .tm-levels-ic {
+        width: 52px; height: 52px; flex: 0 0 auto; border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        color: #fff; font-size: 1.5rem;
+        background-image: linear-gradient(140deg, #7c3aed, #0e7490);
+        border: 1px solid rgba(196, 181, 253, 0.55);
+        box-shadow: 0 8px 26px rgba(124, 58, 237, 0.45);
+      }
+      .tm-levels-ic .tm-ic { vertical-align: 0; }
+      .tm-levels-head h2, .tm-levels-head h3 {
+        font-size: clamp(1.2rem, 5vw, 1.5rem); font-weight: 900; line-height: 1.4;
+      }
+      .tm-levels-head p { margin-top: 2px; color: var(--dim); line-height: 1.75; }
+      .tm-level {
+        margin-top: 12px; border-radius: 20px;
+        background: var(--surface-alt); border: 1px solid var(--border);
+      }
+      .tm-level.current { border-color: var(--accent); background: var(--accent-soft); }
+      .tm-level summary {
+        display: flex; align-items: center; gap: 12px; cursor: pointer;
+        padding: 14px 16px; list-style: none; min-height: 56px;
+      }
+      .tm-level summary::-webkit-details-marker { display: none; }
+      .tm-lvl-badge {
+        flex: 0 0 auto; padding: 4px 14px; border-radius: 999px;
+        font-weight: 900; color: #fff; direction: ltr; unicode-bidi: isolate;
+        background-image: linear-gradient(140deg, #7c3aed, #0e7490);
+      }
+      .tm-level.current .tm-lvl-badge {
+        background-image: linear-gradient(140deg, #059669, #0e7490);
+      }
+      .tm-lvl-goal { flex: 1 1 auto; min-width: 0; font-weight: 900; line-height: 1.5; overflow-wrap: anywhere; }
+      .tm-lvl-goal small { display: block; color: var(--dim); font-weight: 700; }
+      .tm-lvl-count {
+        flex: 0 0 auto; padding: 3px 12px; border-radius: 999px;
+        background: var(--surface); border: 1px solid var(--border);
+        font-weight: 900; font-size: 0.88rem; white-space: nowrap;
+      }
+      .tm-level-body { padding: 0 16px 16px; }
+      /* !important: the placement declutter rule hides uls on the
+         path main; our checklists and lesson lists must stay. */
+      #tm-levels ul.tm-can, #tm-home-level ul.tm-can { display: grid !important; gap: 8px; list-style: none; }
+      section[id^="lesson-"] ul { display: grid !important; }
+      .tm-can li {
+        display: flex; gap: 10px; align-items: flex-start;
+        line-height: 1.7; color: var(--dim);
+      }
+      .tm-can li.done { color: var(--text); font-weight: 700; }
+      .tm-can .tm-box {
+        flex: 0 0 auto; width: 26px; height: 26px; margin-top: 2px;
+        border-radius: 50%; display: flex; align-items: center; justify-content: center;
+        border: 1.5px solid var(--border); background: var(--surface);
+        color: var(--dim); font-size: 0.85rem; font-weight: 900;
+      }
+      .tm-can li.done .tm-box {
+        background-image: linear-gradient(140deg, #059669, #0e7490);
+        color: #fff; border-color: transparent;
+      }
+      .tm-can .tm-box .tm-ic { width: 0.9rem; height: 0.9rem; vertical-align: 0; }
+      .tm-cover { margin-top: 12px; line-height: 1.85; color: var(--dim); }
+      .tm-cover b { color: var(--text); }
+      .tm-cover bdi { unicode-bidi: isolate; font-weight: 700; color: var(--text); }
+      .tm-grammar {
+        margin-top: 2px; line-height: 1.85; color: var(--text); font-weight: 700;
+        direction: ltr; text-align: left; unicode-bidi: isolate;
+        overflow-wrap: anywhere;
+      }
+      .tm-home-btn {
+        margin-top: 14px; width: 100%; min-height: 50px; cursor: pointer;
+        border-radius: 16px; font-family: inherit; font-weight: 900;
+        color: var(--accent); background: var(--accent-soft);
+        border: 1.5px solid var(--border);
+      }
+      .tm-mini-step {
+        margin: 14px 0 8px; font-weight: 900; color: var(--accent);
+      }
+      @media (min-width: 1024px) {
+        .tm-phases { gap: 12px; }
+        .tm-phase { min-height: 72px; font-size: 0.98rem; }
+        #tm-levels .tm-level-grid {
+          display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+        }
+        #tm-levels .tm-level { margin-top: 0; }
+        #tm-levels .tm-level-grid { margin-top: 12px; }
+      }
+    </style>
   </head>
   <body>
     <div id="root">
@@ -2925,7 +3195,9 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
       function enhance() {
         var main = mainEl();
         if (!main) return;
-        if (enhanceLesson(main)) return;
+        /* Lesson flow is owned by the teaching-method layer
+           (four phases); the old one-section stepper stays off. */
+        if (main.querySelector(".lesson-sections")) return;
         var tab = currentTabLabel();
         var isAuth = !!main.querySelector('input[type="password"]');
         var heroSection = main.querySelector(
@@ -3308,7 +3580,8 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
           words: Array.isArray(s.words) ? s.words : [],
           quizzes: Array.isArray(s.quizzes) ? s.quizzes : [],
           activity: Array.isArray(s.activity) ? s.activity : [],
-          mistakes: Array.isArray(s.mistakes) ? s.mistakes : []
+          mistakes: Array.isArray(s.mistakes) ? s.mistakes : [],
+          drafts: Array.isArray(s.drafts) ? s.drafts : []
         };
       }
       function multiStore() {
@@ -3476,6 +3749,9 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
         multiWord: null, multiFilter: "all", practice: {}
       };
       function planSteps(st) {
+        /* The daily order, always the same five steps:
+           مراجعة اللي عليك ← درس جديد ← كلمات بجمل ←
+           استماع ومحادثة ← اختبار سريع */
         var keys = todayKeys();
         var today = st.activity.filter(function (a) { return keys.indexOf(a.day) !== -1; });
         var lessonsToday = today.reduce(function (n, a) { return n + (a.lessons || 0); }, 0);
@@ -3483,28 +3759,45 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
         var due = st.words.filter(function (w) {
           return new Date(w.dueAt).getTime() <= Date.now();
         }).length;
+        var mistakes = st.mistakes.filter(function (m) { return !m.resolved; }).length;
         var next = nextLesson(st);
+        var done = doneSet(st);
+        var lastDone = null;
+        ORDER.forEach(function (id) { if (done[id]) lastDone = id; });
+        var focus = next || lastDone;
         var wod = wordOfDay();
         var practiced = !!(multiStore().practiced || {})[wod[0] + "|" + keys[0]];
+        var draft = focus ? (st.drafts || []).filter(function (d) {
+          return d && d.lessonId === focus;
+        })[0] : null;
         var steps = [];
-        if (due > 0 || reviewsToday > 0) {
-          steps.push({
-            id: "review", icon: "cards", done: reviewsToday > 0, min: 5,
-            title: L("راجع كلماتك المستحقة", "Review your due words"),
-            sub: due > 0
-              ? L(due + " كلمة مستحقة للمراجعة دلوقتي", due + " words due for review now")
-              : L("خلّصت مراجعة النهاردة", "Today's review is done")
-          });
-        }
+        steps.push({
+          id: "review", icon: "cards", done: reviewsToday > 0, min: 5,
+          title: L("مراجعة اللي عليك", "Review what's due"),
+          sub: due > 0
+            ? L(due + " كلمة مستحقة للمراجعة دلوقتي" +
+                (mistakes > 0 ? " و" + mistakes + " غلطة مستنية" : ""),
+                due + " words due for review now" +
+                (mistakes > 0 ? " and " + mistakes + " mistakes waiting" : ""))
+            : mistakes > 0
+              ? L(mistakes + " غلطة مستنية مراجعة", mistakes + " mistakes waiting for review")
+              : reviewsToday > 0
+                ? L("خلّصت مراجعة النهاردة", "Today's review is done")
+                : L("مفيش حاجة مستحقة دلوقتي — كمّل للدرس اللي بعده",
+                    "Nothing due right now — move on to the lesson")
+        });
         if (next) {
           var tr = TRACKS.filter(function (t) { return t.lessons.indexOf(next) !== -1; })[0];
           steps.push({
-            id: "lesson", icon: "play", done: lessonsToday > 0, min: LESSONS[next][3],
+            id: "lesson", icon: "play", done: lessonsToday > 0,
+            min: Math.max(10, Math.ceil(LESSONS[next][3] / 2)),
             lessonId: next,
-            title: L("درس اليوم: ", "Today's lesson: ") +
+            title: L("درس جديد: ", "New lesson: ") +
               (lang() === "ar" ? LESSONS[next][1] : LESSONS[next][0]),
             sub: (tr ? L("مسار ", "Track: ") + L(tr.ar, tr.en) + " · " : "") +
-              L("المستوى ", "Level ") + LESSONS[next][2],
+              L("المستوى ", "Level ") + LESSONS[next][2] + " · " +
+              L("شوف الموقف ← اتدرب ← استخدم بنفسك ← راجع",
+                "Situation → practice → use it → review"),
             en: LESSONS[next][0]
           });
         } else {
@@ -3516,26 +3809,30 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
         }
         steps.push({
           id: "multi", icon: "sparkles", done: practiced, min: 5, word: wod[0],
-          title: L("كلمة بمعانٍ متعددة", "Multi-meaning word"),
+          title: L("كلمات بجمل", "Words in sentences"),
           en: wod[0],
-          sub: wod[3].map(function (m) { return m[1]; }).join(" · ")
+          sub: L("كلمة بمعانٍ متعددة: ", "Multi-meaning word: ") +
+            wod[3].map(function (m) { return m[1]; }).join(" · ")
         });
-        if (steps.length < 3 && due === 0 && reviewsToday === 0) {
-          var mistakes = st.mistakes.filter(function (m) { return !m.resolved; }).length;
-          if (mistakes > 0) {
-            steps.splice(1, 0, {
-              id: "mistakes", icon: "target", done: false, min: 5,
-              title: L("راجع أخطاءك", "Review your mistakes"),
-              sub: L(mistakes + " نقطة محتاجة مراجعة", mistakes + " points to review")
-            });
-          } else {
-            steps.splice(1, 0, {
-              id: "challenge", icon: "swords", done: false, min: 5,
-              title: L("تحدي تدريبي سريع", "A quick practice challenge"),
-              sub: L("العب ضد البوت على اللي خلّصته", "Play the bot on what you finished")
-            });
-          }
-        }
+        steps.push({
+          id: "listen", icon: "headphones",
+          done: !!(draft && draft.speakingDone), min: 10,
+          lessonId: focus, phase: 2,
+          title: L("استماع ومحادثة", "Listening and speaking"),
+          sub: focus
+            ? L("اسمع حوار الدرس واتكلم عن نفسك في خطوة «استخدم بنفسك»",
+                "Hear the lesson dialogue and talk about yourself in the use-it step")
+            : L("هيظهر مع أول درس تبدأه", "Appears with your first lesson")
+        });
+        steps.push({
+          id: "quiz", icon: "target", done: lessonsToday > 0, min: 5,
+          lessonId: focus, phase: 3,
+          title: L("اختبار سريع", "Quick check"),
+          sub: focus
+            ? L("اختبار الدرس القصير في خطوة «راجع» يثبّت اللي اتعلمته",
+                "The lesson's short quiz in the review step locks in what you learned")
+            : L("هيظهر مع أول درس تبدأه", "Appears with your first lesson")
+        });
         return steps;
       }
       function renderPlan(main, st, sig) {
@@ -3591,6 +3888,7 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
             return '<li><button type="button" class="tk-step' + (s.done ? " done" : "") +
               '" data-step="' + s.id + '"' +
               (s.lessonId ? ' data-lesson="' + s.lessonId + '"' : "") +
+              (s.phase != null ? ' data-phase="' + s.phase + '"' : "") +
               (s.word ? ' data-word="' + esc(s.word) + '"' : "") + ">" +
               '<span class="tk-step-num">' + (s.done ? icon("check") : (i + 1)) + "</span>" +
               '<span class="tk-step-main"><b>' + esc(s.title) + "</b><span>" +
@@ -3616,13 +3914,14 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
         card.querySelectorAll(".tk-step").forEach(function (btn) {
           btn.addEventListener("click", function () {
             var kind = btn.dataset.step;
-            if (kind === "lesson" && btn.dataset.lesson) openLesson(btn.dataset.lesson);
-            else if (kind === "multi") goMulti(btn.dataset.word);
-            else if (kind === "mistakes") clickNav("المراجعة", "Revision");
-            else if (kind === "challenge") {
-              var chBtn = document.getElementById("ch-nav-btn");
-              if (chBtn) chBtn.click();
+            if ((kind === "lesson" || kind === "listen" || kind === "quiz") &&
+                btn.dataset.lesson) {
+              if (btn.dataset.phase != null) {
+                document.documentElement.dataset.tmPhase = btn.dataset.phase;
+              }
+              openLesson(btn.dataset.lesson);
             }
+            else if (kind === "multi") goMulti(btn.dataset.word);
             else if (kind === "review") {
               clickNav("قاموسي", "Dictionary");
               var tries = 0;
@@ -3750,8 +4049,8 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
         section.innerHTML =
           '<div class="tk-head"><div class="tk-head-ic">' + icon("route") + "</div>" +
           "<div><h2>" + L("مسارات التدريب", "Training tracks") + "</h2>" +
-          "<p>" + L("امشِ في الخط اللي فوق الأول، وباقي المسارات تحت لو عايز تغيّر.",
-                    "Follow the line above first; the other tracks are below if you want to switch.") +
+          "<p>" + L("امشِ في الخط اللي فوق الأول، وباقي المسارات تحت لو عايز تغيّر. وكل درس في أي مسار بنفس الطريقة: شوف الموقف ← اتدرب ← استخدم بنفسك ← راجع.",
+                    "Follow the line above first; the other tracks are below if you want to switch. Every lesson in every track follows the same method: situation, practice, use it yourself, review.") +
           "</p></div>" +
           '<div class="tk-head-side"><span class="tk-total">' +
           L("خلّصت " + doneTotal + " من 24", doneTotal + " of 24 done") + "</span></div></div>" +
@@ -3907,8 +4206,8 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
         section.innerHTML =
           '<div class="tk-head"><div class="tk-head-ic">' + icon("sparkles") + "</div>" +
           "<div><h3>" + L("كلمات بمعانٍ متعددة", "Multi-meaning words") + "</h3>" +
-          "<p>" + L("كلمة واحدة، معانٍ كتير — كل معنى بجملته. اختار كلمة واتدرب عليها.",
-                    "One word, many meanings — each with its own sentence. Pick a word and practise.") +
+          "<p>" + L("بنفس طريقة كل درس: شوف المعاني في جمل، اتدرب، استخدمها بنفسك، واحفظها للمراجعة.",
+                    "Same method as every lesson: see the meanings in sentences, practice, use it yourself, save it for review.") +
           "</p></div></div>" +
           '<div class="tk-filter" role="group" aria-label="' +
           L("تصفية حسب المستوى", "Filter by level") + '">' +
@@ -3934,6 +4233,8 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
           '<button type="button" class="tk-listen" data-listen="' + esc(entry[0]) +
           '" aria-label="' + L("اسمع النطق", "Listen") + ": " + esc(entry[0]) + '">' +
           icon("speaker") + "</button></div>" +
+          '<p class="tm-mini-step">' +
+          L("١ شوف المعاني في جمل", "1 · See the meanings in sentences") + "</p>" +
           '<ol class="tk-meanings">' + entry[3].map(function (m, i) {
             return '<li class="tk-meaning"><span class="tk-meaning-num">' + (i + 1) + "</span>" +
               '<span class="tk-meaning-main"><b>' + esc(m[1]) + "</b>" +
@@ -3942,7 +4243,7 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
               '<span class="tk-ex-ar">' + esc(m[3]) + "</span></span></li>";
           }).join("") + "</ol>" +
           '<div class="tk-practice"><h4>' + icon("target") + " " +
-          L("تدريب سريع", "Quick practice") + "</h4>" +
+          L("٢ اتدرب — تدريب سريع", "2 · Practice — quick check") + "</h4>" +
           "<p>" + L("ما معنى", "What does") + ' <b dir="ltr">' + esc(entry[0]) + "</b> " +
           L("في الجملة دي؟", "mean in this sentence?") + "</p>" +
           '<span class="tk-ex">' + esc(entry[3][practiceIdx][2]) + "</span>" +
@@ -3961,12 +4262,16 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
                 : icon("xc") + " " + L("مش دي. المعنى الصح: ", "Not that one. The right meaning: ") +
                   esc(entry[3][practiceIdx][1])) + "</p>"
             : "") +
-          "</div>" +
+          '<p class="tm-mini-step">' +
+          L("٣ استخدم بنفسك: قول بصوت عالٍ جملة من حياتك فيها الكلمة دي بمعنى من معانيها.",
+            "3 · Use it yourself: say out loud a sentence from your life with this word in one of its meanings.") +
+          "</p></div>" +
           '<button type="button" class="tk-save" data-save="' + esc(entry[0]) + '"' +
           (isSaved ? " disabled" : "") + ">" +
           icon(isSaved ? "check" : "bookmark") + " " +
           (isSaved ? L("محفوظة في قاموسك", "Saved in your dictionary")
-                   : L("احفظها في قاموسي للمراجعة", "Save to my dictionary for review")) +
+                   : L("٤ راجع — احفظها في قاموسي للمراجعة المتباعدة",
+                       "4 · Review — save it to my dictionary for spaced review")) +
           "</button></div></div>";
         section.querySelectorAll("[data-filter]").forEach(function (btn) {
           btn.addEventListener("click", function () {
@@ -4087,6 +4392,10 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
           st.activity.filter(function (a) { return keys.indexOf(a.day) !== -1; })
             .map(function (a) { return a.lessons + "/" + a.reviews; }).join(","),
           st.mistakes.filter(function (m) { return !m.resolved; }).length,
+          (st.drafts || []).map(function (d) {
+            return d.lessonId + (d.speakingDone ? "s" : "") +
+              (d.writingDone ? "w" : "");
+          }).join(","),
           Object.keys(multiStore().practiced || {}).filter(function (k) {
             return k.endsWith("|" + keys[0]);
           }).join(",")
@@ -4252,6 +4561,693 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
         observer.observe(document.body, {
           childList: true, subtree: true, characterData: true
         });
+      }
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", init);
+      } else init();
+    })();
+    </script>
+<script>
+    /* ===== Teaching-method layer =====
+       One flow for EVERY lesson in every track and level
+       (presentation in a real situation -> controlled practice ->
+       free production -> spaced review), labelled in simple Arabic:
+       ١ شوف الموقف · ٢ اتدرب · ٣ استخدم بنفسك · ٤ راجع
+       The app's own sections are grouped into the four phases; all
+       original controls (audio, save-word/SRS, questions with instant
+       feedback, speaking/writing self-assessment, quiz, completion)
+       stay in the DOM and keep working. Lesson ids and progress are
+       untouched. Also: per-level can-do outcomes ("المفروض تعرفه في
+       آخر كل مستوى") on the Path and in the home plan, with done
+       marks from real lesson progress. */
+    (function () {
+      "use strict";
+
+      /* ---------- icons (drawn, no keyboard emoji) ---------- */
+      var P = {
+        eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3.2"/>',
+        target: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.8"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/>',
+        mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0"/><path d="M12 18v3"/>',
+        refresh: '<path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20.5 3.5v4h-4"/>',
+        check: '<path d="M4.5 12.5 9.5 17.5 19.5 6.5"/>',
+        speaker: '<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9.5a4 4 0 0 1 0 5"/><path d="M18 7a7.5 7.5 0 0 1 0 10"/>',
+        route: '<circle cx="6" cy="19" r="2.6"/><circle cx="18" cy="5" r="2.6"/><path d="M6 16.4V12a3 3 0 0 1 3-3h6a3 3 0 0 0 3-3"/>',
+        flag: '<path d="M5 21V4"/><path d="M5 4.5c4-2 7 2 11 0v8c-4 2-7-2-11 0"/>',
+        book: '<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 1 6.5 18H19v3H6.5"/>'
+      };
+      function icon(name) {
+        return '<span class="tm-ic" aria-hidden="true"><svg viewBox="0 0 24 24" ' +
+          'fill="none" stroke="currentColor" stroke-width="1.8" ' +
+          'stroke-linecap="round" stroke-linejoin="round">' +
+          (P[name] || P.flag) + "</svg></span>";
+      }
+
+      /* ---------- helpers ---------- */
+      function lang() { return document.documentElement.lang === "en" ? "en" : "ar"; }
+      function L(ar, en) { return lang() === "ar" ? ar : en; }
+      function esc(s) {
+        return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+        });
+      }
+      function el(tag, cls, html) {
+        var e = document.createElement(tag);
+        if (cls) e.className = cls;
+        if (html != null) e.innerHTML = html;
+        return e;
+      }
+      function state() {
+        var s = null;
+        try { s = JSON.parse(localStorage.getItem("english-a1-b2-learner-state-v1") || "null"); }
+        catch (e) { s = null; }
+        s = s && typeof s === "object" ? s : {};
+        return {
+          profile: s.profile || {},
+          lessons: Array.isArray(s.lessons) ? s.lessons : [],
+          words: Array.isArray(s.words) ? s.words : [],
+          mistakes: Array.isArray(s.mistakes) ? s.mistakes : []
+        };
+      }
+      function doneSet(st) {
+        var set = {};
+        st.lessons.forEach(function (l) { if (l && l.lessonId) set[l.lessonId] = l; });
+        return set;
+      }
+      function mainEl() {
+        return document.querySelector(
+          "#root div.mx-auto.w-full.max-w-5xl, #root div.mx-auto.w-full.max-w-3xl");
+      }
+      function currentTab() {
+        if (document.body.classList.contains("ch-open")) return "challenges";
+        var b = document.querySelector('.app-nav button[aria-current="page"]');
+        var t = b ? b.textContent : "";
+        if (/الرئيسية|Home/.test(t)) return "home";
+        if (/المسار|Path/.test(t)) return "path";
+        if (/المراجعة|Revision/.test(t)) return "revision";
+        if (/قاموسي|Dictionary/.test(t)) return "dictionary";
+        if (/المزيد|More/.test(t)) return "more";
+        return "";
+      }
+      function clickNav(ar, en) {
+        var btns = document.querySelectorAll(".app-nav .nav-btn");
+        for (var i = 0; i < btns.length; i++) {
+          if (btns[i].id === "ch-nav-btn") continue;
+          if (btns[i].textContent.indexOf(ar) !== -1 ||
+              btns[i].textContent.indexOf(en) !== -1) { btns[i].click(); return true; }
+        }
+        return false;
+      }
+      function speak(text, rate) {
+        try {
+          var st = state();
+          var u = new SpeechSynthesisUtterance(text.replace(/…/g, " "));
+          u.lang = st.profile.accent === "us" ? "en-US" : "en-GB";
+          u.rate = rate || 0.92;
+          window.speechSynthesis.speak(u);
+        } catch (e) {}
+      }
+      function speakOne(text) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+        speak(text);
+      }
+
+      /* ---------- the four phases ---------- */
+      var PHASES = [
+        { id: "see", num: "١", icon: "eye",
+          ar: "شوف الموقف", en: "See the situation",
+          sections: ["lesson-objectives", "lesson-vocab", "lesson-grammar"],
+          hintAr: "اسمع الحوار الأول وشوف الموقف بيحصل إزاي، وبعدين الكلمات الجديدة بمعناها ونطقها في جمل، والقاعدة بمثال من نفس الموقف.",
+          hintEn: "Listen to the dialogue first and see the situation, then the new words with meaning and pronunciation in sentences, and the grammar with an example from the same situation." },
+        { id: "practice", num: "٢", icon: "target",
+          ar: "اتدرب", en: "Practice",
+          sections: ["lesson-reading", "lesson-listening", "lesson-practice"],
+          hintAr: "تدريب مضبوط خطوة خطوة: اقرأ واسمع واختار وكمّل ورتّب وصحّح. كل إجابة ليها تصحيح وشرح على طول، وغلطاتك بتتسجل للمراجعة.",
+          hintEn: "Controlled practice, step by step: read, listen, choose, complete, order and correct. Every answer gets instant feedback with an explanation, and mistakes are saved for review." },
+        { id: "use", num: "٣", icon: "mic",
+          ar: "استخدم بنفسك", en: "Use it yourself",
+          sections: ["lesson-speaking", "lesson-writing"],
+          hintAr: "دلوقتي دورك إنت: اتكلم واكتب عن حياتك بنفس الكلمات والقاعدة. قارن كلامك بالنموذج وقيّم نفسك بصدق — مفيش تصحيح آلي هنا.",
+          hintEn: "Now it is your turn: speak and write about your own life with the same words and grammar. Compare with the model and assess yourself honestly — there is no automated marking here." },
+        { id: "review", num: "٤", icon: "refresh",
+          ar: "راجع", en: "Review",
+          sections: ["lesson-quiz"],
+          hintAr: "اختبار سريع يثبّت الدرس، وبعده ملخصه. كلمات الدرس وغلطاتك بتدخل المراجعة المتباعدة عشان ترجعلك في وقتها قبل ما تنساها.",
+          hintEn: "A quick check to lock the lesson in, then its summary. The lesson words and your mistakes enter spaced review so they come back before you forget them." }
+      ];
+      function phaseOfSection(sec) {
+        if (!sec.id) return 3; /* the summary section has no id */
+        for (var i = 0; i < PHASES.length; i++) {
+          if (PHASES[i].sections.indexOf(sec.id) !== -1) return i;
+        }
+        return 0;
+      }
+
+      /* ---------- level outcomes (can-do) ----------
+         Each checklist item maps to the real lesson that teaches it,
+         so the tick appears only when that lesson is done. Grammar
+         and topics list what the level's lessons actually cover. */
+      var LEVELS = ["A1", "A2", "B1", "B2"];
+      var ORDER = [];
+      LEVELS.forEach(function (lv) {
+        for (var i = 1; i <= 6; i++) ORDER.push(lv.toLowerCase() + "-l" + i);
+      });
+      var OUTCOMES = {
+        A1: {
+          goalAr: "أعرف نفسي ويومي", goalEn: "Introduce myself and my day",
+          can: [
+            ["a1-l1", "أسلّم وأعرّف بنفسي: اسمي وبلدي وشغلي، وأسأل اللي قدامي عن نفسه",
+             "Greet people and introduce myself: name, country and job, and ask about them"],
+            ["a1-l2", "أعدّ وأقول الأسعار والوقت وأيام الأسبوع ومواعيدي",
+             "Count, say prices and the time, name the days and my appointments"],
+            ["a1-l3", "أتكلم عن عيلتي وبيتي وغرفي بجمل بسيطة",
+             "Talk about my family, my home and my rooms in simple sentences"],
+            ["a1-l4", "أقول روتيني اليومي وإمتى بعمل كل حاجة",
+             "Say my daily routine and when I do things"],
+            ["a1-l5", "أسمّي الأكل والشرب وأقول بحب إيه ومبحبش إيه",
+             "Name food and drink and say what I like and dislike"],
+            ["a1-l6", "أسمّي أماكن المدينة وأوصف إيه موجود حواليا وفين",
+             "Name places in town and describe what is around me and where"]
+          ],
+          grammar: ["be: am / is / are", "present simple", "can / can't",
+                    "there is / there are",
+                    "my / your / his / her", "a / an + like", "this / that + plurals"],
+          topicsAr: "التحية والتعارف، الأرقام والوقت، العيلة والبيت، الروتين اليومي، الأكل والشرب، أماكن المدينة",
+          topicsEn: "Greetings, numbers and time, family and home, daily routine, food and drink, places in town"
+        },
+        A2: {
+          goalAr: "اللي فات وخططي", goalEn: "My past and my plans",
+          can: [
+            ["a2-l1", "أحكي اللي حصل معايا في الماضي وأسأل عنه",
+             "Talk about what happened in the past and ask about it"],
+            ["a2-l2", "أتكلم عن خططي اللي جاية وأرتّب معاد مع صاحب",
+             "Talk about my future plans and arrange to meet a friend"],
+            ["a2-l3", "أتسوّق: أسأل عن المقاس واللون والسعر وأقارن بين حاجتين",
+             "Shop: ask about size, colour and price, and compare two things"],
+            ["a2-l4", "أتعامل في السفر: المحطة والمطار والفندق، وأقول إيه لازم يتعمل",
+             "Handle travel: station, airport and hotel, and say what must be done"],
+            ["a2-l5", "أوصف تعب بسيط عندي وأدي نصيحة لغيري",
+             "Describe simple health symptoms and give advice"],
+            ["a2-l6", "أتكلم عن الطقس والفصول والكميات",
+             "Talk about weather, seasons and quantities"]
+          ],
+          grammar: ["past simple + did", "going to / will", "comparatives + than",
+                    "superlatives", "must / have to", "should",
+                    "present continuous", "much / many / a lot of"],
+          topicsAr: "حكايات الماضي، خطط المستقبل، التسوق واللبس، السفر والمواصلات، الصحة والنصيحة، الطقس والكميات",
+          topicsEn: "Past events, future plans, shopping and clothes, travel and transport, health and advice, weather and quantities"
+        },
+        B1: {
+          goalAr: "أربط الأفكار والسفر والشغل", goalEn: "Link ideas, travel and work",
+          can: [
+            ["b1-l1", "أتكلم عن تجارب حياتي وإيه عملته لحد دلوقتي",
+             "Talk about my life experiences and what I have done so far"],
+            ["b1-l2", "أحكي قصة مترابطة: إيه كان بيحصل وإيه حصل فجأة",
+             "Tell a connected story: what was happening and what suddenly happened"],
+            ["b1-l3", "أقول رأيي وأوافق وأختلف بأدب وأبرر كلامي بأسباب وأمثلة",
+             "Give my opinion, agree and disagree politely, and back it up with reasons and examples"],
+            ["b1-l4", "أتكلم عن طموحي وشغل أحلامي ومهاراتي",
+             "Talk about my ambitions, my dream job and my skills"],
+            ["b1-l5", "أفهم خبر بسيط وألخصه وأتكلم عن السوشيال ميديا بوعي",
+             "Understand a simple news story, summarise it, and talk about social media wisely"],
+            ["b1-l6", "أتكلم عن مشاكل البيئة وأقترح حلول عملية",
+             "Talk about environment problems and suggest practical solutions"]
+          ],
+          grammar: ["present perfect: ever / never / just / already / yet",
+                    "past continuous + past simple",
+                    "zero + first conditional", "second conditional",
+                    "passive: present + past", "who / which / that"],
+          topicsAr: "تجارب الحياة، سرد القصص، الآراء والنقاش، الشغل والطموح، الأخبار والميديا، البيئة",
+          topicsEn: "Life experiences, storytelling, opinions and discussion, work and ambitions, news and media, the environment"
+        },
+        B2: {
+          goalAr: "أدافع عن رأيي بطلاقة", goalEn: "Defend my opinion fluently",
+          can: [
+            ["b2-l1", "أبني حجة متماسكة بمقدمة وأدلة وخاتمة وأرد على اللي يخالفني باحترام",
+             "Build a coherent argument with an introduction, evidence and a conclusion, and answer counter-arguments respectfully"],
+            ["b2-l2", "أستخدم كلمات أكاديمية بدقة وألخص نص أكاديمي بأسلوبي",
+             "Use academic vocabulary accurately and summarise an academic text in my own words"],
+            ["b2-l3", "أشارك في اجتماع شغل بثقة وأنقل كلام غيري بدقة وألخص القرارات",
+             "Take part in a work meeting confidently, report what others said accurately, and summarise decisions"],
+            ["b2-l4", "أناقش أثر التكنولوجيا والذكاء الاصطناعي على المجتمع بمزاياه وعيوبه",
+             "Discuss the effect of technology and AI on society, with pros and cons"],
+            ["b2-l5", "أفرّق بين الكلام الرسمي والعادي وأكتب إيميل رسمي مهذب وفعّال",
+             "Tell formal from informal language and write a polite, effective formal email"],
+            ["b2-l6", "أقدّم عرض منظم وأتعامل مع أسئلة الجمهور بثقة",
+             "Give an organised presentation and handle audience questions confidently"]
+          ],
+          grammar: ["although / despite / in spite of", "third conditional",
+                    "reported speech", "impersonal passive: It is said that…",
+                    "formal register + polite forms",
+                    "future perfect + future continuous"],
+          topicsAr: "بناء الحجة، الإنجليزية الأكاديمية، الاجتماعات، التكنولوجيا والمجتمع، الكتابة الرسمية، العروض والمناظرات",
+          topicsEn: "Building arguments, academic English, meetings, technology and society, formal writing, presentations and debate"
+        }
+      };
+      function levelDoneCount(done, lv) {
+        return OUTCOMES[lv].can.filter(function (c) { return done[c[0]]; }).length;
+      }
+      function currentLevel(st) {
+        var done = doneSet(st);
+        var placed = st.profile.placementLevel;
+        var start = placed ? ORDER.findIndex(function (id) {
+          return id.indexOf(placed.toLowerCase() + "-") === 0;
+        }) : 0;
+        if (start < 0) start = 0;
+        var pool = ORDER.slice(start).concat(ORDER.slice(0, start));
+        for (var i = 0; i < pool.length; i++) {
+          if (!done[pool[i]]) return pool[i].slice(0, 2).toUpperCase();
+        }
+        return "B2";
+      }
+      function canListHtml(lv, done) {
+        return '<ul class="tm-can">' + OUTCOMES[lv].can.map(function (c) {
+          var isDone = !!done[c[0]];
+          return '<li class="' + (isDone ? "done" : "") + '">' +
+            '<span class="tm-box" aria-hidden="true">' +
+            (isDone ? icon("check") : "") + "</span>" +
+            "<span>" + esc(L(c[1], c[2])) +
+            (isDone ? ' <span class="tm-sr">' + L("(خلصته)", "(done)") + "</span>" : "") +
+            "</span></li>";
+        }).join("") + "</ul>";
+      }
+      function coverHtml(lv) {
+        var o = OUTCOMES[lv];
+        return '<p class="tm-cover"><b>' + L("القواعد:", "Grammar:") + "</b></p>" +
+          '<p class="tm-grammar" dir="ltr">' +
+          o.grammar.map(function (g) { return esc(g); }).join(" · ") + "</p>" +
+          '<p class="tm-cover"><b>' + L("المواضيع والكلمات: ", "Topics and vocabulary: ") +
+          "</b>" + esc(L(o.topicsAr, o.topicsEn)) + "</p>";
+      }
+      function outcomeSig(st) {
+        return [lang(), st.profile.placementLevel || "",
+                st.lessons.map(function (l) { return l.lessonId; }).sort().join(",")
+               ].join("|");
+      }
+
+      /* ---------- Path: outcomes for every level ---------- */
+      function renderPathOutcomes(main) {
+        var tracks = document.getElementById("tk-tracks");
+        if (!tracks || tracks.parentNode !== main) return;
+        var st = state(), done = doneSet(st), cur = currentLevel(st);
+        var card = document.getElementById("tm-levels");
+        if (!card) {
+          card = el("section");
+          card.id = "tm-levels";
+        }
+        if (card.previousSibling !== tracks) {
+          main.insertBefore(card, tracks.nextSibling);
+        }
+        var sig = outcomeSig(st);
+        if (card.dataset.sig === sig) return;
+        card.dataset.sig = sig;
+        card.innerHTML =
+          '<div class="tm-levels-head"><div class="tm-levels-ic">' + icon("flag") + "</div>" +
+          "<div><h2>" + L("المفروض تعرفه في آخر كل مستوى",
+                          "What you should know by the end of each level") + "</h2>" +
+          "<p>" + L("قائمة بسيطة لكل مستوى: اللي هتقدر تعمله، والقواعد والمواضيع اللي هتغطيها. العلامة الخضراء بتظهر لما تخلّص درسها، ومستواك الحالي مفتوح قدامك.",
+                    "A simple checklist per level: what you will be able to do, and the grammar and topics covered. A green tick appears when you finish its lesson; your current level is open.") +
+          "</p></div></div>" +
+          '<div class="tm-level-grid">' + LEVELS.map(function (lv) {
+            var o = OUTCOMES[lv], n = levelDoneCount(done, lv);
+            var isCur = lv === cur;
+            return '<details class="tm-level' + (isCur ? " current" : "") + '"' +
+              (isCur ? " open" : "") + ">" +
+              "<summary>" +
+              '<span class="tm-lvl-badge">' + lv + "</span>" +
+              '<span class="tm-lvl-goal">' + esc(L(o.goalAr, o.goalEn)) +
+              (isCur ? "<small>" + L("إنت هنا — ده مستواك دلوقتي",
+                                     "You are here — your current level") + "</small>" : "") +
+              "</span>" +
+              '<span class="tm-lvl-count">' + n + "/6 " + L("خلص", "done") + "</span>" +
+              "</summary>" +
+              '<div class="tm-level-body">' + canListHtml(lv, done) + coverHtml(lv) +
+              "</div></details>";
+          }).join("") + "</div>";
+      }
+
+      /* ---------- Home plan: your current level goal ---------- */
+      function renderHomeOutcome(main) {
+        var plan = document.getElementById("tk-plan");
+        if (!plan || plan.parentNode !== main) return;
+        var st = state(), done = doneSet(st), cur = currentLevel(st);
+        var o = OUTCOMES[cur], n = levelDoneCount(done, cur);
+        var brandNew = !st.profile.placementLevel && st.lessons.length === 0;
+        var card = document.getElementById("tm-home-level");
+        if (!card) {
+          card = el("section");
+          card.id = "tm-home-level";
+        }
+        if (card.previousSibling !== plan) {
+          main.insertBefore(card, plan.nextSibling);
+        }
+        var sig = outcomeSig(st) + "|" + (brandNew ? "new" : "in");
+        if (card.dataset.sig === sig) return;
+        card.dataset.sig = sig;
+        card.innerHTML =
+          '<div class="tm-levels-head"><div class="tm-levels-ic">' + icon("flag") + "</div>" +
+          "<div><h3>" +
+          (brandNew
+            ? L("هتبدأ من A1: ", "You will start at A1: ") + esc(o.goalAr)
+            : L("هدف مستواك دلوقتي ", "Your level goal now ") +
+              '<bdi dir="ltr">' + cur + "</bdi>: " + esc(L(o.goalAr, o.goalEn))) +
+          "</h3>" +
+          "<p>" + L("المفروض تعرفه في آخر المستوى ده — خلّصت " + n + " من 6:",
+                    "What you should know by the end of this level — " + n + " of 6 done:") +
+          "</p></div></div>" +
+          '<div style="margin-top:14px">' + canListHtml(cur, done) + "</div>" +
+          coverHtml(cur) +
+          '<button type="button" class="tm-home-btn" data-tm-all-levels="1">' +
+          L("شوف المفروض تعرفه في كل المستويات (A1–B2) في المسار",
+            "See what to know at every level (A1–B2) on the path") + "</button>";
+        var btn = card.querySelector("[data-tm-all-levels]");
+        if (btn) btn.addEventListener("click", function () {
+          clickNav("المسار", "Path");
+          setTimeout(function () {
+            var t = document.getElementById("tm-levels");
+            if (t) {
+              var top = t.getBoundingClientRect().top + window.scrollY - 14;
+              window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+            }
+          }, 450);
+        });
+      }
+
+      /* ---------- Lesson: the four-phase flow ---------- */
+      var lesson = { key: null, phase: 0, visited: {} };
+
+      function ensureSibling(id, grid, before) {
+        var node = document.getElementById(id);
+        if (!node) {
+          node = el("div");
+          node.id = id;
+        }
+        if (node.parentNode !== grid.parentNode) {
+          if (before) grid.parentNode.insertBefore(node, grid);
+          else grid.parentNode.insertBefore(node, grid.nextSibling);
+        }
+        return node;
+      }
+      function scrollToBar() {
+        var bar = document.getElementById("tm-phasebar");
+        if (!bar) return;
+        var top = bar.getBoundingClientRect().top + window.scrollY - 8;
+        window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+      }
+      function setPhase(i, scroll) {
+        lesson.phase = Math.max(0, Math.min(3, i));
+        lesson.visited[lesson.phase] = true;
+        enhance();
+        if (scroll) scrollToBar();
+      }
+
+      function buildSituation(grid, sections) {
+        var card = ensureSibling("tm-situation", grid, true);
+        var sig = lesson.key + "|" + lang();
+        if (card.dataset.sig === sig) return card;
+        var speaking = null;
+        sections.forEach(function (s) { if (s.id === "lesson-speaking") speaking = s; });
+        var scenario = "", lines = [];
+        if (speaking) {
+          var firstP = speaking.querySelector(":scope > p");
+          if (firstP) scenario = firstP.textContent.trim();
+          var dialogue = speaking.querySelector(":scope > div");
+          if (dialogue) {
+            Array.prototype.forEach.call(dialogue.children, function (row) {
+              var spans = row.querySelectorAll("span");
+              if (spans.length >= 2) {
+                lines.push([spans[0].textContent.trim(), spans[1].textContent.trim()]);
+              }
+            });
+          }
+        }
+        card.dataset.sig = sig;
+        if (!lines.length) { card.innerHTML = ""; return card; }
+        card.innerHTML =
+          "<h3>" + icon("eye") + " " + L("الموقف — اسمع وشوف", "The situation — listen and see") + "</h3>" +
+          (scenario ? '<p class="tm-scenario">' + esc(scenario) + "</p>" : "") +
+          '<div class="tm-dialogue">' + lines.map(function (ln, i) {
+            var you = /^you$/i.test(ln[0]);
+            return '<div class="tm-line' + (you ? " you" : "") + '">' +
+              '<span class="tm-speaker">' + esc(ln[0]) + "</span>" +
+              '<span class="tm-text">' + esc(ln[1]) + "</span>" +
+              '<button type="button" class="tm-listen" data-tm-line="' + i + '" ' +
+              'aria-label="' + L("اسمع الجملة", "Listen to the line") + ": " + esc(ln[1]) + '">' +
+              icon("speaker") + "</button></div>";
+          }).join("") + "</div>" +
+          '<button type="button" class="tm-play-all" data-tm-play-all="1">' +
+          icon("speaker") + " " + L("اسمع الحوار كله", "Listen to the whole dialogue") +
+          "</button>" +
+          '<p class="tm-scenario">' +
+          L("بعد الحوار: الكلمات الجديدة تحت بمعناها ونطقها في جمل — احفظ اللي عايز تراجعه، وبعدين القاعدة بمثال.",
+            "After the dialogue: the new words below with meaning and pronunciation in sentences — save the ones you want to review — then the grammar with an example.") +
+          "</p>";
+        card.querySelectorAll("[data-tm-line]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            speakOne(lines[Number(btn.dataset.tmLine)][1]);
+          });
+        });
+        var all = card.querySelector("[data-tm-play-all]");
+        if (all) all.addEventListener("click", function () {
+          try { window.speechSynthesis.cancel(); } catch (e) {}
+          lines.forEach(function (ln) { speak(ln[1], 0.9); });
+        });
+        return card;
+      }
+
+      function buildReview(grid, sections) {
+        var card = ensureSibling("tm-review", grid, false);
+        var vocab = null;
+        sections.forEach(function (s) { if (s.id === "lesson-vocab") vocab = s; });
+        var saveBtns = vocab
+          ? Array.prototype.slice.call(vocab.querySelectorAll("button[aria-pressed]"))
+          : [];
+        var saved = saveBtns.filter(function (b) {
+          return b.getAttribute("aria-pressed") === "true";
+        }).length;
+        var st = state();
+        var openMistakes = st.mistakes.filter(function (m) { return !m.resolved; }).length;
+        var sig = [lesson.key, lang(), saved, saveBtns.length, openMistakes].join("|");
+        if (card.dataset.sig === sig) return card;
+        card.dataset.sig = sig;
+        var allSaved = saveBtns.length > 0 && saved >= saveBtns.length;
+        card.innerHTML =
+          "<h3>" + icon("refresh") + " " +
+          L("ثبّت الدرس في مراجعتك", "Lock this lesson into your review") + "</h3>" +
+          "<p>" +
+          L("كلمات الدرس: " + saveBtns.length + " كلمة، المحفوظة منها " + saved +
+            ". المحفوظة هترجعلك في المراجعة المتباعدة في وقتها. وغلطاتك في التدريب والاختبار بتتسجل تلقائيًا" +
+            (openMistakes > 0
+              ? " — عندك دلوقتي " + openMistakes + " غلطة مستنية مراجعة."
+              : " — ومفيش غلطات مستنية دلوقتي."),
+            "Lesson words: " + saveBtns.length + ", of which " + saved +
+            " are saved. Saved words come back in spaced review at the right time. Your practice and quiz mistakes are recorded automatically" +
+            (openMistakes > 0
+              ? " — you currently have " + openMistakes + " mistakes waiting for review."
+              : " — and none are waiting right now.")) +
+          "</p>" +
+          '<div class="tm-review-btns">' +
+          '<button type="button" class="primary" data-tm-save-all="1"' +
+          (allSaved || !saveBtns.length ? " disabled" : "") + ">" +
+          icon("book") + " " +
+          (allSaved
+            ? L("كل كلمات الدرس محفوظة للمراجعة", "All lesson words saved for review")
+            : L("احفظ كلمات الدرس كلها للمراجعة", "Save all lesson words for review")) +
+          "</button>" +
+          '<button type="button" data-tm-go="revision">' +
+          L("راجع غلطاتي", "Review my mistakes") + "</button>" +
+          '<button type="button" data-tm-go="dictionary">' +
+          L("قاموسي والمراجعة المتباعدة", "My dictionary and spaced review") +
+          "</button></div>";
+        var saveAll = card.querySelector("[data-tm-save-all]");
+        if (saveAll && !saveAll.disabled) {
+          saveAll.addEventListener("click", function () {
+            saveAll.disabled = true;
+            saveAll.textContent = L("جارٍ الحفظ…", "Saving…");
+            var pending = saveBtns.filter(function (b) {
+              return b.getAttribute("aria-pressed") !== "true";
+            });
+            var i = 0;
+            (function next() {
+              if (i >= pending.length) {
+                card.dataset.sig = "";
+                setTimeout(enhance, 350);
+                return;
+              }
+              var b = pending[i++];
+              if (b.getAttribute("aria-pressed") !== "true") b.click();
+              setTimeout(next, 160);
+            })();
+          });
+        }
+        card.querySelectorAll("[data-tm-go]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            if (btn.dataset.tmGo === "revision") clickNav("المراجعة", "Revision");
+            else clickNav("قاموسي", "Dictionary");
+          });
+        });
+        return card;
+      }
+
+      function enhanceLesson(main) {
+        var nav = main.querySelector(".lesson-sections");
+        if (!nav) return false;
+        var grid = null;
+        main.querySelectorAll(":scope > div").forEach(function (d) {
+          if (d.querySelector(":scope > section#lesson-vocab")) grid = d;
+        });
+        if (!grid) return false;
+        var sections = Array.prototype.slice.call(
+          grid.querySelectorAll(":scope > section"));
+        if (!sections.length) return false;
+
+        var header = main.querySelector("header");
+        var title = header && header.querySelector("h2")
+          ? header.querySelector("h2").textContent.trim() : "lesson";
+        var headText = header ? header.textContent : "";
+        var levelM = headText.match(/\b(A1|A2|B1|B2)\b/);
+        var level = levelM ? levelM[1] : currentLevel(state());
+        var key = level + "|" + title;
+        if (lesson.key !== key) {
+          lesson.key = key;
+          var wanted = parseInt(document.documentElement.dataset.tmPhase || "", 10);
+          delete document.documentElement.dataset.tmPhase;
+          lesson.phase = wanted >= 0 && wanted <= 3 ? wanted : 0;
+          lesson.visited = {};
+          lesson.visited[lesson.phase] = true;
+        }
+        lesson.visited[lesson.phase] = true;
+
+        /* The old section chips are replaced by the four phases. */
+        nav.classList.add("tm-hide");
+
+        /* Phase bar */
+        var bar = ensureSibling("tm-phasebar", grid, true);
+        var barSig = [key, lang(), lesson.phase,
+                      Object.keys(lesson.visited).sort().join("")].join("|");
+        if (bar.dataset.sig !== barSig) {
+          bar.dataset.sig = barSig;
+          bar.innerHTML =
+            '<div class="tm-method"><span>' +
+            L("كل درس بنفس الطريقة: موقف ← تدريب ← استخدام ← مراجعة",
+              "Every lesson, same method: situation → practice → use it → review") +
+            '</span><span class="tm-goal">' +
+            L("هدف ", "Goal ") + '<bdi dir="ltr">' + level + "</bdi>: " +
+            esc(L(OUTCOMES[level].goalAr, OUTCOMES[level].goalEn)) +
+            "</span></div>" +
+            '<ol class="tm-phases">' + PHASES.map(function (ph, i) {
+              var cls = "tm-phase" + (i === lesson.phase ? " now"
+                        : lesson.visited[i] ? " visited" : "");
+              return '<li><button type="button" class="' + cls + '" data-tm-phase="' + i + '"' +
+                (i === lesson.phase ? ' aria-current="step"' : "") + ">" +
+                '<span class="tm-num">' +
+                (i !== lesson.phase && lesson.visited[i] ? icon("check") : ph.num) +
+                "</span><span>" + esc(L(ph.ar, ph.en)) + "</span></button></li>";
+            }).join("") + "</ol>" +
+            '<div class="tm-progress" aria-hidden="true"><div style="width:' +
+            Math.round(((lesson.phase + 1) / 4) * 100) + '%"></div></div>';
+          bar.querySelectorAll("[data-tm-phase]").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+              setPhase(Number(btn.dataset.tmPhase), true);
+            });
+          });
+        }
+
+        /* Banner: which step am I in, what do I do now */
+        var banner = ensureSibling("tm-banner", grid, true);
+        var ph = PHASES[lesson.phase];
+        var bannerSig = key + "|" + lang() + "|" + lesson.phase;
+        if (banner.dataset.sig !== bannerSig) {
+          banner.dataset.sig = bannerSig;
+          banner.innerHTML =
+            '<div class="tm-banner-ic">' + icon(ph.icon) + "</div>" +
+            "<div><small>" +
+            L("الخطوة " + ph.num + " من ٤", "Step " + (lesson.phase + 1) + " of 4") +
+            "</small><h3>" + esc(L(ph.ar, ph.en)) + "</h3>" +
+            "<p>" + esc(L(ph.hintAr, ph.hintEn)) + "</p></div>";
+        }
+
+        var situation = buildSituation(grid, sections);
+        var review = buildReview(grid, sections);
+
+        /* Show only this phase's sections */
+        sections.forEach(function (s) {
+          s.classList.remove("cx-hide");
+          s.classList.toggle("tm-hide", phaseOfSection(s) !== lesson.phase);
+        });
+        situation.classList.toggle("tm-hide",
+          lesson.phase !== 0 || !situation.innerHTML);
+        review.classList.toggle("tm-hide", lesson.phase !== 3);
+
+        /* Prev / next phase */
+        var navBar = ensureSibling("tm-phase-nav", grid, false);
+        var navSig = key + "|" + lang() + "|" + lesson.phase;
+        if (navBar.dataset.sig !== navSig) {
+          navBar.dataset.sig = navSig;
+          var nextPh = PHASES[lesson.phase + 1];
+          navBar.innerHTML =
+            '<button type="button" class="tm-prev" data-tm-prev="1"' +
+            (lesson.phase === 0 ? " disabled" : "") + ">" +
+            L("السابق", "Previous") + "</button>" +
+            (nextPh
+              ? '<button type="button" class="tm-next" data-tm-next="1">' +
+                L("التالي: " + nextPh.num + " " + nextPh.ar + " ←",
+                  "Next: " + nextPh.en + " →") + "</button>"
+              : '<div class="tm-final-note">' +
+                L("دي آخر خطوة: كمّل الاختبار السريع فوق وأنهِ الدرس، وبعدها هيقولك على اللي بعده.",
+                  "Last step: finish the quick check above and complete the lesson; then it will show you what is next.") +
+                "</div>");
+          var prev = navBar.querySelector("[data-tm-prev]");
+          if (prev) prev.addEventListener("click", function () {
+            setPhase(lesson.phase - 1, true);
+          });
+          var next = navBar.querySelector("[data-tm-next]");
+          if (next) next.addEventListener("click", function () {
+            setPhase(lesson.phase + 1, true);
+          });
+        }
+        /* Keep the visual order honest even when React swaps the
+           lesson container's children: bar, banner, situation,
+           sections, review card, phase nav. Only move when wrong,
+           so the observer never loops. */
+        function before(a, b) {
+          return !!(a && b &&
+            (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING));
+        }
+        if (!before(bar, banner) || !before(banner, situation) ||
+            !before(situation, grid)) {
+          [bar, banner, situation].forEach(function (n) {
+            grid.parentNode.insertBefore(n, grid);
+          });
+        }
+        if (!before(grid, review) || !before(review, navBar)) {
+          grid.parentNode.insertBefore(review, grid.nextSibling);
+          grid.parentNode.insertBefore(navBar, review.nextSibling);
+        }
+        return true;
+      }
+
+      /* ---------- dispatch + observer ---------- */
+      function enhance() {
+        var main = mainEl();
+        if (!main) return;
+        if (enhanceLesson(main)) return;
+        var tab = currentTab();
+        if (tab === "path") renderPathOutcomes(main);
+        else if (tab === "home") renderHomeOutcome(main);
+      }
+      var queued = false;
+      function schedule() {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(function () {
+          queued = false;
+          try { enhance(); } catch (e) { /* never break the app */ }
+        });
+      }
+      var observer = new MutationObserver(schedule);
+      function init() {
+        schedule();
+        observer.observe(document.body, { childList: true, subtree: true });
       }
       if (document.readyState === "loading") {
         document.addEventListener("DOMContentLoaded", init);
