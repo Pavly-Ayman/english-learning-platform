@@ -81,7 +81,14 @@
       .lesson-sub { line-height: 1.65; margin-top: 2px; }
       .lesson-meta { display: block; margin-top: 1px; font-size: 0.82rem; }
 
-      /* Bottom navigation: labels always fit, targets stay >= 44px */
+      /* Bottom navigation: labels always fit, targets stay >= 44px.
+         The nav is persistent chrome: it always layers above page
+         content (the challenges page sits below it, see #ch-page). */
+      .app-nav { z-index: 40; }
+      /* While the challenges page is open it is the active tab, so the
+         underlying app tab must not keep its highlight. */
+      body.ch-open .app-nav .nav-btn { color: var(--dim); }
+      body.ch-open .app-nav #ch-nav-btn { color: var(--accent); }
       .app-nav .nav-btn {
         min-height: 60px; min-width: 0;
         padding: 6px 2px;
@@ -121,9 +128,16 @@
         .app-nav .nav-btn > span:first-child { font-size: 1.15rem; }
         button.px-5, button.px-6 { padding-inline: 14px; }
       }
-      /* ===== Challenges page (injected section) ===== */
+      /* ===== Challenges page (injected section) =====
+         This is a page, not a modal: it ends where the persistent
+         bottom nav begins (--app-nav-height is measured from the real
+         nav in JS) and layers below it, so the nav stays visible and
+         tappable on the challenges home, match, and result screens. */
       #ch-page {
-        position: fixed; inset: 0; z-index: 40;
+        position: fixed; inset: 0;
+        bottom: var(--app-nav-height,
+          calc(65px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))));
+        z-index: 30;
         background: var(--bg); color: var(--text);
         overflow-y: auto; overscroll-behavior: contain;
         font-family: var(--font); line-height: 1.6;
@@ -132,7 +146,7 @@
       .ch-wrap {
         max-width: 48rem; margin: 0 auto;
         padding: clamp(12px, 4.5vw, 16px);
-        padding-bottom: calc(96px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        padding-bottom: 32px;
       }
       .ch-hero {
         background-image: var(--hero); color: #fff;
@@ -749,6 +763,7 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
 
   /* ---- Page scaffold ---- */
   var page = null, wrap = null, navBtn = null, selectedTopic = BANK[0], rt = null, match = null;
+  var prevActiveBtn = null, observedNav = null;
 
   function ensurePage() {
     if (page) return;
@@ -758,13 +773,61 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
     page.appendChild(wrap);
     document.body.appendChild(page);
   }
+  /* The challenges page ends at the top edge of the bottom nav.
+     Measure the real nav (safe-area / host bottom padding included)
+     instead of assuming a height, and keep it current on resize. */
+  function syncNavHeight(nav) {
+    nav = nav || document.querySelector(".app-nav");
+    if (!nav) return;
+    var height = nav.offsetHeight;
+    if (height > 0) {
+      var value = height + "px";
+      if (document.documentElement.style.getPropertyValue("--app-nav-height") !== value) {
+        document.documentElement.style.setProperty("--app-nav-height", value);
+      }
+    }
+    if (window.ResizeObserver && observedNav !== nav) {
+      observedNav = nav;
+      new ResizeObserver(function () { syncNavHeight(nav); }).observe(nav);
+    }
+  }
+  /* Exactly one tab is current: التحديات while its page is open, the
+     app tab the user was on otherwise. React owns the app tabs, so
+     remember which one it had marked and hand the mark back on close;
+     re-applying here also survives React re-renders while open. */
+  function syncNavState() {
+    var open = !!(page && !page.hidden);
+    document.body.classList.toggle("ch-open", open);
+    var nav = document.querySelector(".app-nav");
+    if (!nav) return;
+    syncNavHeight(nav);
+    Array.prototype.forEach.call(nav.querySelectorAll("button"), function (b) {
+      if (open && b !== navBtn && b.getAttribute("aria-current") === "page") {
+        prevActiveBtn = b;
+        b.removeAttribute("aria-current");
+      }
+    });
+    if (navBtn) {
+      navBtn.style.color = "";
+      if (open) navBtn.setAttribute("aria-current", "page");
+      else navBtn.removeAttribute("aria-current");
+    }
+    if (!open && prevActiveBtn) {
+      if (document.contains(prevActiveBtn) &&
+          !nav.querySelector('button[aria-current="page"]')) {
+        prevActiveBtn.setAttribute("aria-current", "page");
+      }
+      prevActiveBtn = null;
+    }
+  }
   function openPage() {
     ensurePage();
     page.hidden = false;
     page.dir = lang() === "ar" ? "rtl" : "ltr";
     page.lang = lang();
     document.body.style.overflow = "hidden";
-    if (navBtn) { navBtn.style.color = "var(--accent)"; navBtn.setAttribute("aria-current", "page"); }
+    ensureNavButton();
+    syncNavState();
     renderHome();
     page.scrollTop = 0;
     try { page.focus({ preventScroll: true }); } catch (e) {}
@@ -774,7 +837,7 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
     leaveMatch();
     page.hidden = true;
     document.body.style.overflow = "";
-    if (navBtn) { navBtn.style.color = ""; navBtn.removeAttribute("aria-current"); }
+    syncNavState();
   }
   function leaveMatch() {
     if (match && match.cleanup) match.cleanup();
@@ -1369,7 +1432,12 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
     if (!bar) return;
     if (!navBtn || !bar.contains(navBtn)) {
       var sample = bar.querySelector("button");
-      navBtn = h("button", sample ? sample.className : "nav-btn");
+      /* Copy the app tabs' look, but never their active highlight:
+         the sample may be the current tab. Active state for this
+         button comes from body.ch-open / aria-current instead. */
+      navBtn = h("button", sample
+        ? sample.className.replace("text-[var(--accent)]", "text-[var(--dim)]")
+        : "nav-btn");
       navBtn.type = "button";
       navBtn.id = "ch-nav-btn";
       var icon = h("span", "text-xl", "⚔️");
@@ -1390,6 +1458,9 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
         b.addEventListener("click", function () { closePage(); });
       }
     });
+    /* A React re-render may have restored the app tab's aria-current
+       or changed the nav height; keep both in sync with the page. */
+    syncNavState();
   }
   function ensureDashCard() {
     if (document.getElementById("ch-dash-card")) return;
@@ -1414,19 +1485,35 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
     card.onkeydown = function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openPage(); } };
     main.insertBefore(card, main.children[1] || null);
   }
-  var lastDashInsert = 0, observerQueued = false;
+  var lastDashInsert = 0, observerQueued = false, dashRetry = null, dashAttempts = 0;
+  function homeIsCurrent() {
+    var nav = document.querySelector(".app-nav");
+    var btn = nav && nav.querySelector('button[aria-current="page"]');
+    return !!btn && btn !== navBtn && /الرئيسية|Home/.test(btn.textContent);
+  }
+  /* React may drop the injected card on re-render (e.g. returning to
+     the dashboard from التحديات). Re-add it throttled so we never
+     fight the renderer — but schedule the retry instead of waiting
+     for another DOM change that may never come. */
+  function scheduleDashCard() {
+    if (document.getElementById("ch-dash-card")) { dashAttempts = 0; return; }
+    if (dashRetry || dashAttempts >= 10 || !homeIsCurrent()) return;
+    var wait = Math.max(0, 1250 - (Date.now() - lastDashInsert));
+    dashRetry = setTimeout(function () {
+      dashRetry = null;
+      dashAttempts++;
+      lastDashInsert = Date.now();
+      ensureDashCard();
+      scheduleDashCard();
+    }, wait);
+  }
   var observer = new MutationObserver(function () {
     if (observerQueued) return;
     observerQueued = true;
     requestAnimationFrame(function () {
       observerQueued = false;
       ensureNavButton();
-      /* React may drop the injected card on re-render; re-add it,
-         throttled so we never fight the renderer. */
-      if (!document.getElementById("ch-dash-card") && Date.now() - lastDashInsert > 1200) {
-        lastDashInsert = Date.now();
-        ensureDashCard();
-      }
+      scheduleDashCard();
     });
   });
   function init() {
