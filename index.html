@@ -7943,6 +7943,11 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
               "<b>" + esc(L(s.ar, s.en)) + "</b>" +
               "</button></li>";
           }).join("") + "</ol>" +
+          '<div class="st-stepbar" role="progressbar" aria-valuemin="1" ' +
+          'aria-valuemax="9" aria-valuenow="' + (lessonUi.step + 1) +
+          '" aria-label="' + L("تقدم خطوات الدرس", "Lesson step progress") +
+          '"><div style="width:' + Math.round((lessonUi.step + 1) / 9 * 100) +
+          '%"></div></div>' +
           '<p class="rm-step-note"><b>' +
           L("الخطوة " + (lessonUi.step + 1) + " من 9: " + STEPS[lessonUi.step].ar,
             "Step " + (lessonUi.step + 1) + " of 9: " + STEPS[lessonUi.step].en) +
@@ -13424,7 +13429,9 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
         target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4"/>',
         chat: '<path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/>',
         pen: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
-        spark: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>'
+        spark: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>',
+        flame: '<path d="M12 3c.8 3.2-1.8 4.6-3 6.2C7.8 10.7 7 12.2 7 14a5 5 0 0 0 10 0c0-1.8-.8-3.2-1.8-4.6-.4 1-1 1.7-2 2.2.3-3-.2-6-1.2-8.6z"/>',
+        gem: '<path d="M7 3h10l4 6-9 12L3 9z"/><path d="M3 9h18M12 21L8.5 9 12 3l3.5 6L12 21"/>'
       };
       function icon(name) {
         return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
@@ -13544,7 +13551,15 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
             weekLessons += a.lessons || 0;
           }
         });
+        var actDays = {};
+        st.activity.forEach(function (a) { if (a.day) actDays[a.day] = 1; });
+        var streak = 0, cursor = new Date();
+        if (!actDays[dayKey(cursor)]) cursor.setDate(cursor.getDate() - 1);
+        while (actDays[dayKey(cursor)]) {
+          streak++; cursor.setDate(cursor.getDate() - 1);
+        }
         return { st: st, rm: rm, done: done, placed: placed,
+          xp: st.profile.xp || 0, streak: streak,
           brandNew: !placed && st.lessons.length === 0,
           nextId: nextId, level: level, levelDone: levelDone, gate: gate,
           due: due, openMistakes: openMistakes, dailyMin: dailyMin,
@@ -13649,7 +13664,7 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
           : hour < 18 ? L("أهلًا", "Hello") : L("مساء الخير", "Good evening");
         var sig = JSON.stringify([lang(), d.name, d.level, d.levelDone,
           d.nextId, d.gate, d.brandNew, d.due, d.openMistakes, d.dailyMin,
-          d.ticked, d.weekMinutes, d.weekLessons, d.st.words.length,
+          d.ticked, d.weekMinutes, d.weekLessons, d.xp, d.streak, d.st.words.length,
           d.st.lessons.length, showTimeChooser, greeting,
           tasks.map(function (t) { return t.id + t.state + t.minutes; })]);
         if (wrap.dataset.sig === sig) return;
@@ -13682,9 +13697,10 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
               "Start with the first lesson without an account, or find your level first and start in the right place.") + "</p>" +
             '<div style="height:12px"></div>' +
             '<button type="button" class="db-primary" data-db-action="first">' +
-            icon("play") + L("ابدأ التعلم", "Start Learning") + "</button>" +
-            '<button type="button" class="db-secondary" data-db-action="placement">' +
-            L("اعرف مستواك الأول (36 سؤالًا)", "Find your level first (36 questions)") +
+            icon("play") + L("ابدأ أول درس دلوقتي", "Start the first lesson now") + "</button>" +
+            '<button type="button" class="db-quiet-link" data-db-action="placement">' +
+            L("أو اعرف مستواك الأول (36 سؤالًا) وابدأ من مكانك الصح",
+              "Or find your level first (36 questions)") +
             "</button>";
         } else if (d.gate) {
           continueHtml =
@@ -13698,7 +13714,7 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
               "The final assessment is left to open the next level. Review your mistakes first if you like.") + "</p>" +
             '<div style="height:12px"></div>' +
             '<button type="button" class="db-primary" data-db-action="continue">' +
-            icon("play") + L("كمّل: التقييم", "Continue: assessment") + "</button>";
+            icon("play") + L("ابدأ التقييم دلوقتي", "Start the assessment now") + "</button>";
         } else if (!lesson) {
           continueHtml =
             '<p class="db-lesson">' + L("خلّصت المسار كله من A1 لـC2",
@@ -13722,7 +13738,7 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
               "You stopped here — this is your next lesson on the path.") + "</p>" +
             '<div style="height:12px"></div>' +
             '<button type="button" class="db-primary" data-db-action="continue">' +
-            icon("play") + L("كمّل التعلم", "Continue Learning") + "</button>";
+            icon("play") + L("ذاكر الدرس ده دلوقتي", "Study this lesson now") + "</button>";
         }
         var timeHtml;
         if (!d.dailyMin || showTimeChooser) {
@@ -13750,23 +13766,40 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
                 "Today's plan is complete ✓") + "</b> " +
               L("ارتاح، أو راجع كلماتك لو حابب زيادة.",
                 "Rest, or review your words if you want more.") + "</p>"
-            : tasks.map(function (t) {
-                return '<div class="db-task' +
+            : '<div class="db-checklist">' + tasks.map(function (t) {
+                var inner =
+                  '<span class="db-check' +
                   (t.state === "done" ? " done" : "") + '">' +
-                  '<div class="db-task-ic">' +
-                  icon(t.state === "done" ? "check" : t.icon) + "</div>" +
-                  '<div class="db-task-main"><b>' + esc(t.title) + "</b>" +
-                  "<span>" + esc(t.desc) + " · " + t.minutes + " " +
-                  L("دقيقة", "min") +
+                  (t.state === "done" ? icon("check") : "") + "</span>" +
+                  '<span class="db-task-main"><b>' + esc(t.title) + "</b>" +
+                  "<span>" + esc(t.desc) +
                   (t.state === "started"
-                    ? " · " + L("بدأت فيها", "Started") : "") +
-                  "</span></div>" +
-                  (t.state === "done"
-                    ? '<span class="db-done-tag">' + L("خلصت ✓", "Done ✓") + "</span>"
-                    : '<button type="button" class="db-start" data-db-task="' +
-                      t.id + '">' + L("ابدأ", "Start") + "</button>") +
-                  "</div>";
-              }).join(""));
+                    ? " · " + L("بدأت فيها — كمّلها", "started — finish it") : "") +
+                  "</span></span>" +
+                  '<span class="db-task-min">' + t.minutes + " " +
+                  L("دقيقة", "min") + "</span>";
+                return t.state === "done"
+                  ? '<div class="db-task done">' + inner + "</div>"
+                  : '<button type="button" class="db-task" data-db-task="' +
+                    t.id + '">' + inner + "</button>";
+              }).join("") + "</div>");
+        var dueLine;
+        if (d.due > 0 || d.openMistakes > 0) {
+          var dueParts = [];
+          if (d.due > 0) dueParts.push(L(d.due + " كلمة مستحقة", d.due + " words due"));
+          if (d.openMistakes > 0) dueParts.push(L(d.openMistakes + " غلطة مستنية مراجعة",
+            d.openMistakes + " mistakes to review"));
+          dueLine = '<button type="button" class="db-due-row" data-db-action="review">' +
+            icon("cards") + "<span><b>" +
+            L("راجع: ", "Review: ") + dueParts.join(L(" و", " and ")) +
+            "</b><small>" + L("دقايق قليلة وتثبّت اللي ذاكرته",
+              "A few minutes locks in what you studied") + "</small></span>" +
+            '<span class="db-due-go">' + L("راجع دلوقتي", "Review now") + "</span></button>";
+        } else {
+          dueLine = '<p class="db-due-clear">' + icon("check") + " " +
+            L("مفيش كلمات مستحقة دلوقتي — انت محدّث",
+              "No words due right now — you're all caught up") + "</p>";
+        }
         wrap.innerHTML =
           '<header class="db-head"><div class="db-brand">' +
           '<div class="db-logo">' + icon("route") + "</div><div>" +
@@ -13786,56 +13819,49 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
           '<button type="button" class="db-icon-btn" data-db-action="account" ' +
           'aria-label="' + L("حسابي", "My account") + '">' + icon("user") +
           "</button></header>" +
-          '<div class="db-welcome"><h1>' + esc(greeting) +
-          (d.name ? "، " + esc(d.name) : "") + "</h1><p>" +
+          '<div class="db-welcome"><div class="db-welcome-row"><h1>' +
+          esc(greeting) + (d.name ? "، " + esc(d.name) : "") + "</h1>" +
+          '<span class="db-chips">' +
+          '<span class="db-chip-stat" title="' + L("أيام مذاكرة متتالية", "Day streak") + '">' +
+          icon("flame") + d.streak + "</span>" +
+          '<span class="db-chip-stat" title="XP">' + icon("gem") + d.xp + " XP</span>" +
+          "</span></div>" +
+          '<p class="db-where">' +
           (d.brandNew
-            ? L("خط واحد واضح من A1 لـC2، على وقتك ومستواك.",
-                "One clear line from A1 to C2, fitted to your time and level.")
-            : L("انت في " + d.level + "، وخلّصت " + d.st.lessons.length +
-                  " من 36 درس. دي خطوتك الجاية.",
-                "You are at " + d.level + " with " + d.st.lessons.length +
-                  " of 36 lessons done. Here is your next step.")) +
-          "</p></div>" +
-          '<section class="db-card db-level"><h2>' + icon("target") +
-          L("مستواك الحالي", "Current Level") + "</h2>" +
-          '<div class="db-level-row"><span class="db-level-code"><bdi dir="ltr">' +
-          d.level + '</bdi></span><span class="db-level-name">' +
-          esc(LEVEL_INFO[d.level][0]) + "</span></div>" +
-          '<p class="db-sub">' + esc(L(LEVEL_INFO[d.level][1],
-            LEVEL_INFO[d.level][0] + " level")) + "</p>" +
+            ? L("إنت في أول الطريق: <bdi dir=\"ltr\">A1</bdi> · 36 درس لحد <bdi dir=\"ltr\">C2</bdi>، خطوة واحدة في المرة.",
+                "You are at the start: A1 · 36 lessons to C2, one step at a time.")
+            : L("إنت في <bdi dir=\"ltr\">" + d.level + "</bdi> " +
+                  esc(LEVEL_INFO[d.level][0]) + " · خلّصت " + d.st.lessons.length +
+                  " من 36 درس · مستوى " + d.level + ": " + d.levelDone + "/6 (" + pct + "%)",
+                "You are at " + d.level + " " + LEVEL_INFO[d.level][0] + " · " +
+                  d.st.lessons.length + " of 36 lessons · " + d.level + ": " +
+                  d.levelDone + "/6 (" + pct + "%)")) +
+          "</p>" +
           '<div class="db-bar" role="progressbar" aria-valuenow="' + pct +
           '" aria-valuemin="0" aria-valuemax="100" aria-label="' +
           L("تقدم المستوى", "Level progress") + '"><div style="width:' +
-          pct + '%"></div></div>' +
-          '<div class="db-meta"><span>' + d.levelDone + "/6 " +
-          L("دروس", "lessons") + " · " + pct + "%</span>" +
-          (nextLevel
-            ? "<span>" + L("اللي بعده: ", "Next: ") +
-              '<bdi dir="ltr">' + nextLevel + "</bdi> " +
-              esc(LEVEL_INFO[nextLevel][0]) + "</span>"
-            : "<span>" + L("آخر مستوى في المسار", "Final level") + "</span>") +
-          "</div></section>" +
-          '<section class="db-card db-continue"><h2>' + icon("play") +
-          L("كمّل من حيث وقفت", "Continue Learning") + "</h2>" +
-          continueHtml + "</section>" +
+          pct + '%"></div></div></div>' +
+          '<section class="db-hero"><div class="db-hero-top"><h2>' +
+          L("ذاكر دلوقتي", "Study now") + "</h2>" +
+          (lesson && !d.gate
+            ? '<span class="db-hero-min">' + lesson.min + " " +
+              L("دقيقة", "min") + "</span>"
+            : "") +
+          "</div>" + continueHtml + "</section>" +
           '<section class="db-card db-plan"><h2>' + icon("clock") +
-          L("خطة النهاردة", "Today's Learning Plan") + "</h2>" +
+          L("خطة النهاردة", "Today's plan") + "</h2>" +
           planHtml + "</section>" +
-          '<section class="db-card db-vocab"><h2>' + icon("cards") +
-          L("مراجعة الكلمات", "Vocabulary Review") + "</h2>" +
-          (d.due > 0
-            ? '<p class="db-sub">' + L(
-                "عندك " + d.due + " كلمة مستحقة للمراجعة النهاردة.",
-                d.due + " words are due for review today.") + "</p>" +
-              '<div style="height:12px"></div>' +
-              '<button type="button" class="db-primary" data-db-action="review">' +
-              icon("cards") + L("ابدأ المراجعة", "Start Review") + "</button>"
-            : '<p class="db-sub">' + L(
-                "مفيش كلمات مستحقة دلوقتي — انت محدّث ✓",
-                "You're all caught up ✓ No words due right now.") + "</p>") +
-          "</section>" +
-          '<section class="db-card db-weekly"><h2>' + icon("chart") +
-          L("تقدم الأسبوع", "Weekly Progress") + "</h2>" +
+          dueLine +
+          '<details class="db-fold"><summary>' +
+          L("تفاصيل: مستواك وتقدم الأسبوع", "Details: your level and week") +
+          "</summary><div class=\"db-fold-body\">" +
+          '<p class="db-sub"><b><bdi dir="ltr">' + d.level + "</bdi> " +
+          esc(LEVEL_INFO[d.level][0]) + "</b> — " +
+          esc(L(LEVEL_INFO[d.level][1], LEVEL_INFO[d.level][0] + " level")) +
+          (nextLevel
+            ? " · " + L("اللي بعده: ", "Next: ") + '<bdi dir="ltr">' +
+              nextLevel + "</bdi> " + esc(LEVEL_INFO[nextLevel][0])
+            : " · " + L("آخر مستوى في المسار", "Final level")) + "</p>" +
           '<div class="db-stats">' +
           "<div class=\"db-stat\"><b>" + d.weekMinutes + "</b><span>" +
           L("دقيقة آخر 7 أيام", "minutes, last 7 days") + "</span></div>" +
@@ -13843,8 +13869,9 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
           L("درس آخر 7 أيام", "lessons, last 7 days") + "</span></div>" +
           "<div class=\"db-stat\"><b>" + d.st.words.length + "</b><span>" +
           L("كلمة محفوظة عندك", "words saved") + "</span></div>" +
-          "</div></section>" +
-          '<p class="db-motivation"><b>✦</b> ' + esc(motivation) + "</p>";
+          "</div>" +
+          '<p class="db-motivation"><b>✦</b> ' + esc(motivation) + "</p>" +
+          "</div></details>";
         wrap.querySelectorAll("[data-db-action]").forEach(function (b) {
           b.onclick = function () { dbAction(b.dataset.dbAction); };
         });
@@ -13957,6 +13984,1033 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
         new MutationObserver(schedule).observe(document.body,
           { childList: true, subtree: true });
         setInterval(schedule, 1800);
+      }
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", init);
+      } else init();
+    })();
+    </script>
+    <style id="st-layer">
+      /* ===== Study-place layer: radical mobile-first order =====
+         أنا فين ← أذاكر إيه دلوقتي ← وبعدين إيه.
+         One column, one primary action per screen, calm violet,
+         white cards in light / cosmic in dark. Presentation only:
+         every feature, lock, sync and record stays as it was. */
+
+      /* ---------- phone dimensions, everywhere ---------- */
+      html, body { overflow-x: clip; max-width: 100%; }
+      *, *::before, *::after { box-sizing: border-box; }
+      img, svg, video, canvas { max-width: 100%; }
+      #root div.mx-auto.w-full.max-w-5xl,
+      #root div.mx-auto.w-full.max-w-3xl {
+        padding-inline: clamp(16px, 4.5vw, 22px);
+        font-size: 1.05rem; line-height: 1.75;
+      }
+      @media (max-width: 1023.98px) {
+        #root div.mx-auto.w-full.max-w-5xl,
+      #root div.mx-auto.w-full.max-w-3xl {
+          padding-bottom: calc(var(--app-nav-height, 76px) + 30px +
+            max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        }
+      }
+      button, [role="button"], select, summary { min-height: 48px; }
+      button { -webkit-tap-highlight-color: transparent; }
+      input, select, textarea { font-size: max(16px, 1rem); min-height: 52px; }
+      @media (max-width: 700px) {
+        section.rounded-3xl, .rm-card, .tp-card, .ch-card, .db-card {
+          padding: 20px 18px; border-radius: 22px;
+          box-shadow: none;
+        }
+        .grid-cols-3 { gap: 8px; }
+        .grid-cols-3 > div { min-width: 0; padding: 12px 6px; }
+        h1 { line-height: 1.4; }
+        p, li, b, span { overflow-wrap: break-word; }
+      }
+
+      /* ---------- bottom nav: 5 calm items on phone ---------- */
+      @media (max-width: 700px) {
+        .app-nav .st-nav-extra { display: none !important; }
+        .app-nav > div {
+          padding: 6px 8px
+            max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+          gap: 2px;
+        }
+        .app-nav .nav-btn {
+          flex: 1 1 0; min-width: 0; min-height: 58px;
+          padding: 6px 2px; border-radius: 16px;
+          font-size: .82rem; line-height: 1.3;
+        }
+        .app-nav .nav-btn > span:first-child {
+          font-size: 1.35rem; line-height: 1.15;
+        }
+        .app-nav .nav-label {
+          font-size: .8rem; font-weight: 800; white-space: nowrap;
+        }
+        .app-nav .nav-btn[aria-current="page"],
+        body.ch-open .app-nav #ch-nav-btn,
+        .app-nav .nav-btn.st-nav-active-extra {
+          color: #a78bfa;
+          background: rgba(124, 58, 237, .18);
+          box-shadow: 0 0 18px rgba(124, 58, 237, .45);
+        }
+        [data-theme="light"] .app-nav .nav-btn[aria-current="page"],
+        [data-theme="light"] .app-nav .nav-btn.st-nav-active-extra {
+          color: #6d28d9; background: rgba(124, 58, 237, .12);
+          box-shadow: none;
+        }
+      }
+      /* Dictionary + challenges live in More on phone */
+      #st-more-extra { display: grid; gap: 12px; margin-bottom: 16px; }
+      #st-more-extra h2 { font-size: 1.15rem; font-weight: 900; margin: 4px 2px 0; }
+      .st-more-row {
+        display: flex; align-items: center; gap: 14px; width: 100%;
+        min-height: 72px; padding: 14px 18px; border-radius: 20px;
+        text-align: start; cursor: pointer; font-family: inherit;
+        background: var(--surface); color: var(--text);
+        border: 1px solid var(--border); line-height: 1.55;
+      }
+      .st-more-row .st-more-ic {
+        width: 48px; height: 48px; flex: 0 0 48px; border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        background: rgba(124, 58, 237, .16); color: #a78bfa;
+      }
+      [data-theme="light"] .st-more-row .st-more-ic { color: #6d28d9; }
+      .st-more-row .st-more-ic svg { width: 24px; height: 24px; }
+      .st-more-row b { display: block; font-size: 1.05rem; }
+      .st-more-row small { display: block; color: var(--dim); font-size: .9rem; }
+      .st-more-row .st-more-go { margin-inline-start: auto; color: var(--dim);
+        font-size: 1.3rem; font-weight: 900; }
+
+      /* ---------- home: one study place ---------- */
+      .db-wrap {
+        max-width: 760px; margin-inline: auto; gap: 16px;
+        grid-template-columns: 1fr !important;
+        grid-template-areas: none !important;
+      }
+      .db-wrap > * { grid-area: auto !important; min-width: 0; }
+      .db-head { gap: 8px; }
+      .db-logo { width: 42px; height: 42px; flex-basis: 42px; border-radius: 13px; }
+      .db-brand b { font-size: 1rem; }
+      .db-brand span { font-size: .8rem; }
+      .db-icon-btn { min-width: 48px; min-height: 48px; border-radius: 15px; }
+      .db-welcome-row {
+        display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+      }
+      .db-welcome h1 {
+        font-size: clamp(1.45rem, 6vw, 1.9rem); margin: 0; flex: 1 1 auto;
+      }
+      .db-chips { display: inline-flex; gap: 8px; }
+      .db-chip-stat {
+        display: inline-flex; align-items: center; gap: 6px;
+        min-height: 36px; padding: 5px 13px; border-radius: 999px;
+        font-weight: 900; font-size: .92rem;
+        background: rgba(124, 58, 237, .16); color: var(--text);
+        border: 1px solid rgba(167, 139, 250, .4);
+      }
+      .db-chip-stat svg { width: 17px; height: 17px; color: #f59e0b; }
+      .db-chip-stat:last-child svg { color: #38bdf8; }
+      .db-where { margin: 6px 0 0; color: var(--dim); line-height: 1.75;
+        font-size: 1rem; }
+      .db-welcome .db-bar { margin: 10px 0 0; height: 8px; }
+      .db-hero {
+        position: relative; overflow: hidden;
+        border-radius: 26px; padding: clamp(22px, 5.5vw, 32px);
+        color: #f5f2ff;
+        background:
+          radial-gradient(340px 200px at 88% -20%, rgba(167,139,250,.55), transparent 65%),
+          radial-gradient(280px 180px at 4% 118%, rgba(45,212,191,.22), transparent 65%),
+          linear-gradient(155deg, #4c1d95, #150b33 68%);
+        border: 1px solid rgba(167, 139, 250, .45);
+        box-shadow: 0 16px 44px rgba(76, 29, 149, .4);
+      }
+      [data-theme="light"] .db-hero {
+        color: #241243;
+        background:
+          radial-gradient(340px 200px at 88% -20%, rgba(167,139,250,.4), transparent 65%),
+          linear-gradient(155deg, #ede7ff, #ffffff 70%);
+        border-color: rgba(109, 40, 217, .3);
+        box-shadow: 0 12px 32px rgba(76, 29, 149, .14);
+      }
+      .db-hero-top {
+        display: flex; align-items: center; gap: 10px; margin-bottom: 6px;
+      }
+      .db-hero-top h2 {
+        font-size: 1rem; font-weight: 900; margin: 0; letter-spacing: 0;
+        color: #c4b5fd;
+      }
+      [data-theme="light"] .db-hero-top h2 { color: #6d28d9; }
+      .db-hero-min {
+        margin-inline-start: auto; font-weight: 900; font-size: .9rem;
+        padding: 4px 13px; border-radius: 999px;
+        border: 1px solid rgba(167, 139, 250, .55);
+        background: rgba(124, 58, 237, .25);
+      }
+      [data-theme="light"] .db-hero-min { background: rgba(124,58,237,.1); }
+      .db-hero .db-tags { margin: 8px 0 4px; }
+      .db-hero .db-tag {
+        background: rgba(255,255,255,.08); color: inherit;
+        border-color: rgba(167, 139, 250, .45);
+      }
+      [data-theme="light"] .db-hero .db-tag { background: #fff; }
+      .db-hero .db-lesson {
+        font-size: clamp(1.5rem, 6.4vw, 2rem); font-weight: 900;
+        line-height: 1.45; margin: 6px 0;
+      }
+      .db-hero .db-sub { color: inherit; opacity: .88; font-size: 1rem; }
+      .db-hero .db-primary {
+        min-height: 64px; font-size: 1.18rem; border-radius: 18px;
+        background: linear-gradient(120deg, #7c3aed, #2563eb 135%);
+        box-shadow: 0 12px 34px rgba(124, 58, 237, .55);
+      }
+      .db-hero .db-primary svg { width: 24px; height: 24px; }
+      .db-quiet-link {
+        display: block; width: 100%; margin-top: 8px; background: none;
+        border: 0; cursor: pointer; font-family: inherit;
+        color: inherit; opacity: .85; font-weight: 800; font-size: .96rem;
+        text-decoration: underline; text-underline-offset: 4px;
+        padding: 10px 6px;
+      }
+      .db-plan h2 { font-size: 1.12rem; margin-bottom: 4px; }
+      .db-checklist { display: grid; }
+      .db-task {
+        display: flex; align-items: center; gap: 13px; width: 100%;
+        min-height: 64px; padding: 12px 4px; text-align: start;
+        background: none; border: 0; cursor: pointer; font-family: inherit;
+        color: var(--text); border-bottom: 1px solid var(--border);
+        line-height: 1.55;
+      }
+      .db-checklist > .db-task:last-child { border-bottom: 0; }
+      div.db-task { cursor: default; }
+      .db-check {
+        width: 32px; height: 32px; flex: 0 0 32px; border-radius: 50%;
+        border: 2px solid rgba(167, 139, 250, .65);
+        display: flex; align-items: center; justify-content: center;
+        color: #fff;
+      }
+      .db-check svg { width: 17px; height: 17px; }
+      .db-check.done { background: #059669; border-color: #059669; }
+      .db-task.done .db-task-main b {
+        text-decoration: line-through; color: var(--dim);
+      }
+      .db-task-main { flex: 1 1 auto; min-width: 0; }
+      .db-task-main b { display: block; font-size: 1.04rem; }
+      .db-task-main span { display: block; color: var(--dim); font-size: .9rem; }
+      .db-task-min {
+        flex: 0 0 auto; font-weight: 900; color: #a78bfa; font-size: .94rem;
+        white-space: nowrap;
+      }
+      [data-theme="light"] .db-task-min { color: #6d28d9; }
+      .db-chip { min-height: 52px; padding: 10px 18px; font-size: 1rem; }
+      .db-due-row {
+        display: flex; align-items: center; gap: 13px; width: 100%;
+        min-height: 72px; padding: 14px 18px; border-radius: 20px;
+        text-align: start; cursor: pointer; font-family: inherit;
+        background: var(--surface); color: var(--text);
+        border: 1px solid rgba(167, 139, 250, .45); line-height: 1.55;
+      }
+      [data-theme="light"] .db-due-row { background: #fff; }
+      .db-due-row > svg { width: 26px; height: 26px; color: #a78bfa; flex: 0 0 auto; }
+      [data-theme="light"] .db-due-row > svg { color: #6d28d9; }
+      .db-due-row span { flex: 1 1 auto; min-width: 0; }
+      .db-due-row b { display: block; font-size: 1.04rem; }
+      .db-due-row small { display: block; color: var(--dim); font-size: .9rem; }
+      .db-due-go {
+        flex: 0 0 auto !important; font-weight: 900; color: #a78bfa;
+      }
+      [data-theme="light"] .db-due-go { color: #6d28d9; }
+      .db-due-clear {
+        margin: 0; padding: 6px 4px; color: var(--dim); font-weight: 700;
+        display: flex; align-items: center; gap: 8px; line-height: 1.7;
+      }
+      .db-due-clear svg { width: 20px; height: 20px; color: #059669; flex: 0 0 auto; }
+      .db-fold {
+        border: 1px solid var(--border); border-radius: 20px;
+        background: var(--surface); overflow: hidden;
+      }
+      [data-theme="light"] .db-fold { background: #fff; }
+      .db-fold > summary {
+        cursor: pointer; font-weight: 900; padding: 15px 18px;
+        list-style: none; display: flex; align-items: center;
+        justify-content: space-between; gap: 10px;
+      }
+      .db-fold > summary::-webkit-details-marker { display: none; }
+      .db-fold > summary::after { content: "▾"; color: #a78bfa; }
+      .db-fold[open] > summary::after { content: "▴"; }
+      .db-fold-body { padding: 0 18px 18px; display: grid; gap: 14px; }
+      .db-fold .db-motivation { text-align: start; }
+
+      /* ---------- path: glowing winding journey ---------- */
+      body.st-path-on #rm-path-top { display: none !important; }
+      body.st-path-on #tk-tracks .tk-lvl-sec,
+      body.st-path-on #tk-tracks .tk-lens { display: none !important; }
+      #st-path {
+        position: relative; overflow: hidden;
+        border-radius: 28px; margin-bottom: 16px;
+        padding: 20px 14px 26px;
+        border: 1px solid rgba(167, 139, 250, .35);
+        background:
+          radial-gradient(420px 260px at 85% -6%, rgba(124,58,237,.4), transparent 65%),
+          radial-gradient(360px 240px at 6% 30%, rgba(76,29,149,.35), transparent 65%),
+          radial-gradient(300px 220px at 92% 72%, rgba(37,99,235,.2), transparent 65%),
+          linear-gradient(170deg, #0b0620, #05060f 70%);
+        color: #f5f2ff;
+      }
+      [data-theme="light"] #st-path {
+        color: #241243; border-color: rgba(109, 40, 217, .25);
+        background:
+          radial-gradient(420px 260px at 85% -6%, rgba(167,139,250,.35), transparent 65%),
+          linear-gradient(170deg, #f1ebff, #ffffff 70%);
+      }
+      .st-path-head {
+        display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+        padding-inline: 6px; position: relative; z-index: 2;
+      }
+      .st-path-head h2 { font-size: 1.5rem; font-weight: 900; margin: 0;
+        flex: 1 1 auto; line-height: 1.4; }
+      .st-path-sub { margin: 4px 6px 8px; opacity: .85; line-height: 1.75;
+        position: relative; z-index: 2; }
+      .st-journey { position: relative; direction: ltr; }
+      .st-journey svg.st-line {
+        position: absolute; inset: 0; width: 100%; height: 100%;
+        overflow: visible; pointer-events: none;
+      }
+      .st-row {
+        position: relative; height: 96px; z-index: 1;
+      }
+      .st-row.current { height: 204px; }
+      .st-row.gate-row { height: 104px; }
+      .st-row.gate-row.current { height: 204px; }
+      .st-node {
+        position: absolute; top: 50%; transform: translate(-50%, -50%);
+        border-radius: 50%; cursor: pointer; font-family: inherit;
+        display: flex; align-items: center; justify-content: center;
+        padding: 0; line-height: 1;
+      }
+      .st-node svg { pointer-events: none; }
+      .st-node.done {
+        width: 58px; height: 58px; color: #3a2403;
+        background: radial-gradient(circle at 35% 30%, #fde68a, #f59e0b 70%);
+        border: 2px solid #fbbf24;
+        box-shadow: 0 0 22px rgba(245, 158, 11, .65);
+      }
+      .st-node.done svg { width: 26px; height: 26px; }
+      .st-node.open {
+        width: 58px; height: 58px; color: #fff;
+        background: rgba(124, 58, 237, .35);
+        border: 2px solid #a78bfa;
+        box-shadow: 0 0 18px rgba(124, 58, 237, .5);
+      }
+      .st-node.open svg { width: 24px; height: 24px; }
+      .st-node.locked {
+        width: 54px; height: 54px; color: rgba(196, 181, 253, .75);
+        background: rgba(30, 27, 75, .55);
+        border: 1.5px solid rgba(167, 139, 250, .35);
+      }
+      [data-theme="light"] .st-node.locked {
+        background: rgba(237, 233, 255, .8); color: rgba(109, 40, 217, .55);
+      }
+      .st-node.locked svg { width: 21px; height: 21px; }
+      .st-node.current {
+        width: 112px; height: 112px; color: #fff;
+        background: radial-gradient(circle at 38% 30%, #c4b5fd, #7c3aed 55%, #4c1d95);
+        border: 3px solid #ddd6fe;
+        box-shadow:
+          0 0 0 10px rgba(124, 58, 237, .22),
+          0 0 0 22px rgba(124, 58, 237, .12),
+          0 0 54px rgba(139, 92, 246, .95);
+        animation: st-pulse 2.4s ease-in-out infinite;
+      }
+      .st-node.current svg { width: 46px; height: 46px; margin-left: 6px; }
+      @keyframes st-pulse {
+        0%, 100% { box-shadow: 0 0 0 10px rgba(124,58,237,.22),
+          0 0 0 22px rgba(124,58,237,.12), 0 0 54px rgba(139,92,246,.95); }
+        50% { box-shadow: 0 0 0 14px rgba(124,58,237,.28),
+          0 0 0 30px rgba(124,58,237,.14), 0 0 72px rgba(139,92,246,1); }
+      }
+      .st-label {
+        position: absolute; top: 50%; transform: translateY(-50%);
+        max-width: 38%; direction: rtl; text-align: start;
+        line-height: 1.5; pointer-events: none;
+      }
+      [dir="ltr"] .st-label { direction: ltr; }
+      .st-label b {
+        display: block; font-size: .98rem; font-weight: 800;
+        line-height: 1.45;
+      }
+      .st-label small { display: block; opacity: .75; font-size: .84rem;
+        font-weight: 700; white-space: nowrap; }
+      .st-row.locked .st-label { opacity: .55; }
+      .st-row.current .st-node { top: 42%; }
+      .st-row.current .st-label {
+        top: auto !important; bottom: 0; left: 6px !important; right: 6px !important;
+        max-width: none; transform: none; text-align: center;
+      }
+      .st-row.current .st-label b {
+        font-size: 1.22rem; font-weight: 900; white-space: normal;
+      }
+      .st-row.current .st-label small { font-size: .95rem; opacity: .92; }
+      .st-level-tag {
+        position: absolute; top: 50%; transform: translateY(-50%);
+        font-weight: 900; font-size: 1.25rem; letter-spacing: .04em;
+        color: #c4b5fd; direction: ltr; pointer-events: none;
+      }
+      [data-theme="light"] .st-level-tag { color: #6d28d9; }
+      .st-level-tag::after {
+        content: ""; display: block; height: 2px; margin-top: 3px;
+        background: linear-gradient(90deg, #a78bfa, transparent);
+        border-radius: 2px;
+      }
+      .st-row.locked-level .st-level-tag { opacity: .45; }
+      @media (max-width: 380px) {
+        .st-label { max-width: 34%; }
+        .st-label b { font-size: .9rem; }
+        .st-row.current .st-label b { font-size: 1.08rem; }
+        .st-node.current { width: 100px; height: 100px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .st-node.current { animation: none; }
+      }
+      .st-toast {
+        position: fixed; inset-inline: 16px; z-index: 95;
+        bottom: calc(var(--app-nav-height, 76px) + 16px);
+        margin-inline: auto; max-width: 430px; text-align: center;
+        padding: 15px 18px; border-radius: 18px; font-weight: 800;
+        line-height: 1.75; color: #fff; background: #3b1470;
+        border: 1px solid rgba(167, 139, 250, .6);
+        box-shadow: 0 16px 44px rgba(0, 0, 0, .45);
+        opacity: 0; transform: translateY(10px); pointer-events: none;
+        transition: opacity .25s ease, transform .25s ease;
+      }
+      .st-toast.show { opacity: 1; transform: none; }
+      @media (min-width: 1024px) {
+        .st-toast { bottom: 24px; inset-inline-start: calc(236px + 16px); }
+      }
+
+      /* ---------- lesson: clear study room ---------- */
+      body.st-lesson #root div.mx-auto.w-full.max-w-5xl,
+      #root div.mx-auto.w-full.max-w-3xl { max-width: 820px; }
+      @media (max-width: 1023.98px) {
+        body.st-lesson .app-nav { display: none !important; }
+        body.st-lesson #root div.mx-auto.w-full.max-w-5xl,
+      #root div.mx-auto.w-full.max-w-3xl {
+          padding-bottom: calc(118px +
+            max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        }
+      }
+      #rm-lesson { padding: 18px; }
+      #rm-lesson .rm-crumbs { font-size: .92rem; }
+      #rm-lesson .rm-crumbs .rm-chip {
+        border: 0; background: rgba(124, 58, 237, .14);
+        padding: 5px 12px;
+      }
+      #rm-lesson .rm-steps9 {
+        display: grid !important; grid-template-columns: repeat(5, 1fr);
+        gap: 8px; margin: 16px 0 10px; padding: 0; list-style: none;
+      }
+      @media (min-width: 720px) {
+        #rm-lesson .rm-steps9 { grid-template-columns: repeat(9, 1fr); }
+      }
+      #rm-lesson .rm-steps9 li { min-width: 0; }
+      #rm-lesson .rm-step9 {
+        width: 100%; min-height: 54px; padding: 7px 2px; border-radius: 15px;
+        display: flex; flex-direction: column; align-items: center;
+        justify-content: center; gap: 2px;
+      }
+      #rm-lesson .rm-step9 b { display: none; }
+      #rm-lesson .rm-step9.now b {
+        display: block; font-size: .78rem; line-height: 1.25; font-weight: 900;
+      }
+      #rm-lesson .rm-step9.now {
+        border-color: #a78bfa; background: rgba(124, 58, 237, .2);
+        box-shadow: 0 0 0 1.5px #a78bfa, 0 0 20px rgba(124, 58, 237, .45);
+      }
+      .st-stepbar {
+        height: 10px; border-radius: 999px; overflow: hidden;
+        background: rgba(124, 58, 237, .18); margin: 4px 0 12px;
+      }
+      .st-stepbar > div {
+        height: 100%; border-radius: 999px;
+        background: linear-gradient(90deg, #7c3aed, #38bdf8);
+        transition: width .3s ease;
+      }
+      #rm-lesson .rm-step-note { font-size: 1.04rem; line-height: 1.8; }
+      #rm-lesson .rm-step-note b { font-size: 1.12rem; }
+      #rm-lesson .rm-lesson-nav { gap: 10px; }
+      #rm-lesson .rm-lesson-nav .rm-btn { min-height: 56px; flex: 1 1 220px; }
+      /* one step, full width, sentences big and first */
+      body.st-lesson section[id^="lesson-"] {
+        padding: 22px 18px; border-radius: 24px;
+      }
+      body.st-lesson section[id^="lesson-"] h3 {
+        font-size: 1.3rem; line-height: 1.5;
+      }
+      #tm-phase-nav {
+        position: fixed; z-index: 60;
+        inset-inline: 12px;
+        bottom: calc(10px +
+          max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        display: flex; gap: 10px; align-items: stretch;
+        padding: 10px; border-radius: 22px;
+        background: color-mix(in oklab, var(--surface) 92%, transparent);
+        border: 1px solid rgba(167, 139, 250, .45);
+        box-shadow: 0 18px 48px rgba(0, 0, 0, .45);
+        backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+        margin: 0;
+      }
+      #tm-phase-nav button {
+        min-height: 60px; border-radius: 16px; font-size: 1.08rem;
+        padding: 12px 16px;
+      }
+      #tm-phase-nav .tm-next { flex: 2 1 auto; }
+      #tm-phase-nav .tm-prev { flex: 1 1 auto; }
+      #tm-phase-nav .tm-final-note { min-height: 60px; }
+      @media (min-width: 1024px) {
+        #tm-phase-nav {
+          inset-inline-start: calc(236px + 24px); inset-inline-end: 24px;
+          bottom: 20px; max-width: 820px; margin-inline: auto;
+        }
+        body.st-lesson #root div.mx-auto.w-full.max-w-5xl,
+      #root div.mx-auto.w-full.max-w-3xl { padding-bottom: 140px; }
+      }
+      body.st-lesson #p2-ask {
+        bottom: calc(104px +
+          max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))) !important;
+        min-height: 52px;
+      }
+      @media (min-width: 1024px) {
+        body.st-lesson #p2-ask { bottom: 112px !important; }
+      }
+    </style>
+    <script>
+    /* ===== Study-place layer =====
+       Path = glowing winding journey (reference look): completed
+       gold checks, current lesson a huge glowing play node, locked
+       dim locks with the reason on tap, level tags on the side,
+       streak/XP chips on top. Bottom nav = 5 items on phone
+       (dictionary + challenges move into More, still one tap).
+       Lesson = study room with fixed Next/Back. Presentation and
+       navigation only — opening a lesson clicks the app's own
+       lesson controls, so locking/records/sync are untouched. */
+    (function () {
+      "use strict";
+      var LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"];
+      var LESSONS = {"a1-l1": ["A1", "مرحبًا! تقديم نفسك", "Hello! Introducing Yourself", 25], "a1-l2": ["A1", "الأرقام والوقت والأيام", "Numbers, Time and Days", 25], "a1-l3": ["A1", "عائلتي وبيتي", "My Family and Home", 25], "a1-l4": ["A1", "روتيني اليومي", "My Daily Routine", 30], "a1-l5": ["A1", "الطعام والشراب", "Food and Drink", 25], "a1-l6": ["A1", "أماكن في المدينة", "Places in Town", 30], "a2-l1": ["A2", "عطلة نهاية الأسبوع الماضية", "Last Weekend", 30], "a2-l2": ["A2", "خطط المستقبل", "Future Plans", 30], "a2-l3": ["A2", "التسوق والملابس", "Shopping and Clothes", 30], "a2-l4": ["A2", "السفر والمواصلات", "Travel and Transport", 30], "a2-l5": ["A2", "الصحة والنصيحة", "Health and Advice", 30], "a2-l6": ["A2", "الطقس والكميات", "Weather and Quantities", 30], "b1-l1": ["B1", "تجارب الحياة", "Life Experiences", 35], "b1-l2": ["B1", "سرد قصة", "Telling a Story", 35], "b1-l3": ["B1", "الآراء والنقاش", "Opinions and Discussion", 35], "b1-l4": ["B1", "العمل والطموحات", "Work and Ambitions", 35], "b1-l5": ["B1", "الأخبار والإعلام", "News and Media", 35], "b1-l6": ["B1", "بيئتنا", "Our Environment", 35], "b2-l1": ["B2", "بناء الحجة", "Building an Argument", 40], "b2-l2": ["B2", "الإنجليزية الأكاديمية", "Academic English", 40], "b2-l3": ["B2", "الاجتماعات والكلام المنقول", "Meetings and Reported Speech", 40], "b2-l4": ["B2", "التكنولوجيا والمجتمع", "Technology and Society", 40], "b2-l5": ["B2", "الكتابة الرسمية وغير الرسمية", "Formal and Informal Writing", 40], "b2-l6": ["B2", "العروض والمناظرات", "Presentations and Debate", 40], "c1-l1": ["C1", "تخفيف الادعاءات الأكاديمية", "Hedging Academic Claims", 45], "c1-l2": ["C1", "القراءة النقدية: التحيز والدليل", "Reading Critically: Bias and Evidence", 45], "c1-l3": ["C1", "التفاوض والإقناع", "Negotiating and Persuading", 45], "c1-l4": ["C1", "الاجتماعات: القرارات والاعتراض", "Meetings: Decisions and Dissent", 45], "c1-l5": ["C1", "القلب والتوكيد", "Inversion and Emphasis", 45], "c1-l6": ["C1", "الشرطيات المختلطة والندم", "Mixed Conditionals and Regret", 45], "c2-l1": ["C2", "التعبيرات الاصطلاحية ودلالات الكلمات", "Idiom and Connotation", 50], "c2-l2": ["C2", "المعنى الضمني والنبرة", "Implied Meaning and Tone", 50], "c2-l3": ["C2", "الحجاج: المغالطات والرد", "Argumentation: Fallacies and Rebuttal", 50], "c2-l4": ["C2", "إعادة الصياغة والدقة", "Paraphrasing and Precision", 50], "c2-l5": ["C2", "الأسلوب والفكاهة والتخفيف", "Register, Humour and Understatement", 50], "c2-l6": ["C2", "المشروع الختامي: عرض ودفاع", "Capstone: Briefing and Defence", 55]};
+      var ORDER = [];
+      LEVELS.forEach(function (lv) {
+        for (var i = 1; i <= 6; i++) ORDER.push(lv.toLowerCase() + "-l" + i);
+      });
+      var ICONS = {
+        play: '<path d="M7 4.5v15l13-7.5z" fill="currentColor" stroke="none"/>',
+        check: '<path d="M4 12.5l5 5L20 6.5"/>',
+        lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+        flag: '<path d="M5 21V4"/><path d="M5 4h13l-2.5 4L18 12H5"/>',
+        flame: '<path d="M12 3c.8 3.2-1.8 4.6-3 6.2C7.8 10.7 7 12.2 7 14a5 5 0 0 0 10 0c0-1.8-.8-3.2-1.8-4.6-.4 1-1 1.7-2 2.2.3-3-.2-6-1.2-8.6z"/>',
+        gem: '<path d="M7 3h10l4 6-9 12L3 9z"/><path d="M3 9h18M12 21L8.5 9 12 3l3.5 6L12 21"/>',
+        book: '<path d="M4 19V5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2z"/><path d="M4 19a2 2 0 0 0 2 2h14"/>',
+        swords: '<path d="M4 4l11 11M20 4L9 15"/><path d="M14 4h6v6M4 14v6h6"/>'
+      };
+      function icon(name) {
+        return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+          'stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" ' +
+          'aria-hidden="true">' + (ICONS[name] || "") + "</svg>";
+      }
+      function lang() { return document.documentElement.lang === "en" ? "en" : "ar"; }
+      function L(ar, en) { return lang() === "ar" ? ar : en; }
+      function esc(s) {
+        return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+        });
+      }
+      function readJson(key) {
+        try { return JSON.parse(localStorage.getItem(key) || "null") || {}; }
+        catch (e) { return {}; }
+      }
+      function state() {
+        var s = readJson("english-a1-b2-learner-state-v1");
+        s.profile = s.profile || {}; s.lessons = s.lessons || [];
+        s.quizzes = s.quizzes || []; s.activity = s.activity || [];
+        return s;
+      }
+      function dayKey(d) {
+        return d.getFullYear() + "-" +
+          String(d.getMonth() + 1).padStart(2, "0") + "-" +
+          String(d.getDate()).padStart(2, "0");
+      }
+      function mainEl() {
+        return document.querySelector(
+          "#root div.mx-auto.w-full.max-w-5xl, #root div.mx-auto.w-full.max-w-3xl, #root main");
+      }
+      function navBtns() {
+        return Array.prototype.slice.call(
+          document.querySelectorAll(".app-nav .nav-btn"));
+      }
+      function currentTabLabel() {
+        var b = document.querySelector('.app-nav button[aria-current="page"]');
+        if (b) return b.textContent || "";
+        if (document.body.classList.contains("ch-open")) return "التحديات";
+        return "";
+      }
+      function clickNav(ar, en) {
+        var btns = navBtns();
+        for (var i = 0; i < btns.length; i++) {
+          var t = btns[i].textContent || "";
+          if (t.indexOf(ar) !== -1 || t.indexOf(en) !== -1) {
+            btns[i].click(); return true;
+          }
+        }
+        return false;
+      }
+      var toastTimer = null;
+      function toast(msg) {
+        var t = document.getElementById("st-toast");
+        if (!t) {
+          t = document.createElement("div");
+          t.id = "st-toast"; t.className = "st-toast";
+          t.setAttribute("role", "status");
+          document.body.appendChild(t);
+        }
+        t.textContent = msg;
+        t.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { t.classList.remove("show"); }, 4200);
+      }
+
+      /* ---------- progression (same rules as the app) ---------- */
+      function doneSet(st) {
+        var set = {};
+        st.lessons.forEach(function (l) { if (l && l.lessonId) set[l.lessonId] = l; });
+        return set;
+      }
+      function lessonsOf(level) {
+        return ORDER.filter(function (id) { return LESSONS[id][0] === level; });
+      }
+      function levelDoneCount(st, level) {
+        var done = doneSet(st);
+        return lessonsOf(level).filter(function (id) { return done[id]; }).length;
+      }
+      function placementPassed(st, level) {
+        var placed = st.profile.placementLevel;
+        return !!placed && LEVELS.indexOf(placed) > LEVELS.indexOf(level);
+      }
+      function passMark(level) {
+        var p2 = readJson("english-phase2-v1");
+        var v = p2.settings && p2.settings.passMarks &&
+          p2.settings.passMarks[level];
+        return v ? v / 100 : 0.8;
+      }
+      function assessmentBest(st, level) {
+        var best = null;
+        st.quizzes.forEach(function (q) {
+          if (q.kind === "level" && q.refId === level && q.total > 0) {
+            best = Math.max(best == null ? 0 : best, q.score / q.total);
+          }
+        });
+        return best;
+      }
+      function assessmentPassed(st, level) {
+        if (placementPassed(st, level)) return true;
+        var p2 = readJson("english-phase2-v1");
+        if (p2.settings && p2.settings.requireAssessment === false) return true;
+        var best = assessmentBest(st, level);
+        return best != null && best >= passMark(level);
+      }
+      function levelUnlocked(st, level) {
+        var idx = LEVELS.indexOf(level);
+        if (idx <= 0) return true;
+        var placed = st.profile.placementLevel;
+        if (placed && LEVELS.indexOf(placed) >= idx) return true;
+        var prev = LEVELS[idx - 1];
+        return levelDoneCount(st, prev) === 6 && assessmentPassed(st, prev);
+      }
+      function lessonUnlocked(st, id) {
+        var done = doneSet(st);
+        if (done[id]) return true;
+        var level = LESSONS[id][0];
+        if (placementPassed(st, level)) return true;
+        if (!levelUnlocked(st, level)) return false;
+        var inLevel = lessonsOf(level);
+        var i = inLevel.indexOf(id);
+        return i <= 0 || !!done[inLevel[i - 1]];
+      }
+      function lockReason(st, id) {
+        var level = LESSONS[id][0];
+        var idx = LEVELS.indexOf(level);
+        if (!levelUnlocked(st, level) && idx > 0) {
+          var prev = LEVELS[idx - 1];
+          if (levelDoneCount(st, prev) === 6) {
+            return L("مقفل: خلّصت دروس " + prev + " — عدّي تقييم نهاية " + prev +
+              " (80% على الأقل) عشان يفتح " + level + ".",
+              "Locked: pass the " + prev + " final assessment (80%+) to open " + level + ".");
+          }
+          return L("مقفل: خلّص دروس " + prev + " الأول (" +
+            levelDoneCount(st, prev) + "/6) وبعدين تقييم نهايته عشان يفتح " + level + ".",
+            "Locked: finish the " + prev + " lessons (" +
+            levelDoneCount(st, prev) + "/6) and its assessment to open " + level + ".");
+        }
+        var inLevel = lessonsOf(level);
+        var i = inLevel.indexOf(id);
+        var prevId = i > 0 ? inLevel[i - 1] : null;
+        return prevId
+          ? L("مقفل: خلّص الدرس اللي قبله الأول — " + LESSONS[prevId][1] + ".",
+              "Locked: finish the previous lesson first — " + LESSONS[prevId][2] + ".")
+          : L("الدرس ده مقفل لسه.", "This lesson is still locked.");
+      }
+      function nextLesson(st) {
+        var done = doneSet(st);
+        var placed = st.profile.placementLevel;
+        var start = placed
+          ? ORDER.findIndex(function (id) { return LESSONS[id][0] === placed; })
+          : 0;
+        if (start < 0) start = 0;
+        for (var i = start; i < ORDER.length; i++) {
+          if (!done[ORDER[i]] && lessonUnlocked(st, ORDER[i])) return ORDER[i];
+        }
+        return null;
+      }
+      function gateLevel(st) {
+        var placed = st.profile.placementLevel;
+        var startIdx = placed ? LEVELS.indexOf(placed) : 0;
+        for (var i = Math.max(0, startIdx); i < LEVELS.length; i++) {
+          var lv = LEVELS[i];
+          if (placementPassed(st, lv)) continue;
+          if (levelDoneCount(st, lv) === 6 && !assessmentPassed(st, lv)) return lv;
+          if (levelDoneCount(st, lv) < 6) return null;
+        }
+        return null;
+      }
+      function streakDays(st) {
+        var days = {};
+        st.activity.forEach(function (a) { if (a.day) days[a.day] = 1; });
+        var n = 0, cursor = new Date();
+        if (!days[dayKey(cursor)]) cursor.setDate(cursor.getDate() - 1);
+        while (days[dayKey(cursor)]) {
+          n++; cursor.setDate(cursor.getDate() - 1);
+        }
+        return n;
+      }
+
+      /* Opening a lesson = clicking the app's own lesson control. */
+      function openLesson(id) {
+        var btn = document.querySelector(
+          '.tk-lesson[data-lesson="' + id + '"]:not([disabled])');
+        if (btn) { btn.click(); window.scrollTo({ top: 0 }); return true; }
+        var titleEn = LESSONS[id][2];
+        var cards = document.querySelectorAll(".lesson-card");
+        for (var i = 0; i < cards.length; i++) {
+          var label = cards[i].getAttribute("aria-label") || "";
+          if (label.indexOf(titleEn) === 0 && !cards[i].disabled) {
+            cards[i].click(); window.scrollTo({ top: 0 }); return true;
+          }
+        }
+        return false;
+      }
+      function startAssessment(level) {
+        var btns = document.querySelectorAll("#root button");
+        for (var i = 0; i < btns.length; i++) {
+          var t = btns[i].textContent || "";
+          if (/تقييم المستوى|Level assessment/.test(t) &&
+              t.indexOf(level) !== -1 && !btns[i].disabled &&
+              !btns[i].closest("#rm-curriculum, #rm-path-top, #rm-today, #st-path")) {
+            btns[i].click(); window.scrollTo({ top: 0 }); return true;
+          }
+        }
+        return false;
+      }
+
+      /* ---------- the winding journey ---------- */
+      var OFFSETS = [50, 66, 80, 66, 50, 34, 20, 34];
+      function renderPath(main) {
+        var st = state();
+        var done = doneSet(st);
+        var next = nextLesson(st);
+        var gate = gateLevel(st);
+        var doneCount = ORDER.filter(function (id) { return done[id]; }).length;
+        var sig = [lang(), doneCount, next, gate, st.profile.placementLevel || "",
+          st.profile.xp || 0, streakDays(st),
+          ORDER.map(function (id) { return done[id] ? 1 : 0; }).join("")].join("|");
+        var wrap = document.getElementById("st-path");
+        if (!wrap) {
+          wrap = document.createElement("section");
+          wrap.id = "st-path";
+          wrap.setAttribute("aria-label", L("مسارك خطوة بخطوة", "Your path step by step"));
+        }
+        if (wrap.parentNode !== main || main.firstChild !== wrap) {
+          main.insertBefore(wrap, main.firstChild);
+        }
+        document.body.classList.add("st-path-on");
+        if (wrap.dataset.sig === sig) return;
+        wrap.dataset.sig = sig;
+
+        var rows = [], points = [], rowIdx = 0;
+        LEVELS.forEach(function (lv) {
+          lessonsOf(lv).forEach(function (id, li) {
+            var m = LESSONS[id];
+            var isDone = !!done[id] || placementPassed(st, lv);
+            var isCurrent = id === next;
+            var unlocked = lessonUnlocked(st, id);
+            var stateCls = isCurrent ? "current"
+              : isDone ? "done" : unlocked ? "open" : "locked";
+            var x = isCurrent ? 50 : OFFSETS[rowIdx % OFFSETS.length];
+            var title = L(m[1], m[2]);
+            var sub = isCurrent
+              ? L("ذاكر ده دلوقتي · " + m[3] + " دقيقة",
+                  "Study this now · " + m[3] + " min")
+              : isDone ? L("خلّصته · " + m[3] + " دقيقة",
+                    "Done · " + m[3] + " min")
+              : unlocked ? L("مفتوح · " + m[3] + " دقيقة",
+                    "Open · " + m[3] + " min")
+              : L("مقفل · " + m[3] + " دقيقة", "Locked · " + m[3] + " min");
+            var labelSide = x >= 50 ? "right" : "left";
+            var labelStyle = labelSide === "right"
+              ? "right:calc(" + (100 - x) + "% + " + (isCurrent ? 74 : 44) + "px)"
+              : "left:calc(" + x + "% + " + (isCurrent ? 74 : 44) + "px)";
+            rows.push(
+              '<div class="st-row ' + stateCls +
+              (!levelUnlocked(st, lv) ? " locked-level" : "") + '">' +
+              (li === 0
+                ? '<span class="st-level-tag" style="' +
+                  (x >= 50 ? "left:8px" : "right:8px") + '">' + lv + "</span>"
+                : "") +
+              '<button type="button" class="st-node ' + stateCls +
+              '" style="left:' + x + '%" data-st-lesson="' + id +
+              '" aria-label="' + esc(title + " · " + sub) +
+              (isCurrent ? '" aria-current="step' : "") + '">' +
+              icon(stateCls === "done" ? "check"
+                : stateCls === "locked" ? "lock" : "play") +
+              "</button>" +
+              '<span class="st-label" style="' + labelStyle + '"><b>' +
+              esc(title) + "</b><small>" + esc(sub) + "</small></span></div>");
+            points.push([x, rowIdx, isCurrent]);
+            rowIdx++;
+          });
+          /* level assessment node */
+          var passed = assessmentPassed(st, lv);
+          var isGate = gate === lv;
+          var aState = isGate ? "current" : passed ? "done" : "locked";
+          var ax = isGate ? 50 : OFFSETS[rowIdx % OFFSETS.length];
+          var aTitle = L("تقييم نهاية " + lv, lv + " final assessment");
+          var aSub = isGate
+            ? L("ذاكر ده دلوقتي · 12 سؤال، النجاح 80%",
+                "Do this now · 12 questions, pass 80%")
+            : passed ? L("عدّيته ✓", "Passed ✓")
+            : L("مقفل · بعد دروس " + lv + " الستة",
+                "Locked · after the 6 " + lv + " lessons");
+          var aLabelStyle = ax >= 50
+            ? "right:calc(" + (100 - ax) + "% + " + (isGate ? 74 : 44) + "px)"
+            : "left:calc(" + ax + "% + " + (isGate ? 74 : 44) + "px)";
+          rows.push(
+            '<div class="st-row gate-row ' + aState + '">' +
+            '<button type="button" class="st-node ' + aState +
+            '" style="left:' + ax + '%" data-st-assess="' + lv +
+            '" aria-label="' + esc(aTitle + " · " + aSub) + '">' +
+            icon(aState === "done" ? "check"
+              : aState === "locked" ? "lock" : "flag") +
+            "</button>" +
+            '<span class="st-label" style="' + aLabelStyle + '"><b>' +
+            esc(aTitle) + "</b><small>" + esc(aSub) + "</small></span></div>");
+          points.push([ax, rowIdx, isGate]);
+          rowIdx++;
+        });
+
+        /* winding line through the node centres (row heights differ
+           for the current node, so use measured centres after paint
+           via percentage rows: 96px rows, 168px current, 104 gate) */
+        var heights = [];
+        wrap.innerHTML =
+          '<div class="st-path-head"><h2>' +
+          L("مسارك", "Your path") + "</h2>" +
+          '<span class="db-chips">' +
+          '<span class="db-chip-stat" title="' + L("أيام مذاكرة متتالية", "Day streak") + '">' +
+          icon("flame") + streakDays(st) + "</span>" +
+          '<span class="db-chip-stat" title="XP">' + icon("gem") +
+          (st.profile.xp || 0) + " XP</span></span></div>" +
+          '<p class="st-path-sub">' +
+          (next
+            ? L("خلّصت " + doneCount + " من 36 درس. الدايرة الكبيرة المتوهجة هي درسك الجاي — دوسها وابدأ.",
+                doneCount + " of 36 lessons done. The big glowing circle is your next lesson — tap it and start.")
+            : gate
+              ? L("خلّصت دروس " + gate + " الستة. الدايرة الكبيرة هي تقييم نهاية المستوى — عدّيه عشان يفتح اللي بعده.",
+                  "All 6 " + gate + " lessons done. The big circle is the final assessment — pass it to open the next level.")
+              : L("خلّصت المسار كله من A1 لـC2. راجع أي درس بدوس دايرته الدهبية.",
+                  "You finished the whole A1–C2 path. Tap any gold circle to review.")) +
+          "</p>" +
+          '<div class="st-journey">' + rows.join("") + "</div>";
+
+        /* draw the line from real node centres */
+        requestAnimationFrame(function () {
+          var journey = wrap.querySelector(".st-journey");
+          if (!journey) return;
+          var nodes = journey.querySelectorAll(".st-node");
+          var jr = journey.getBoundingClientRect();
+          if (!jr.width || !nodes.length) return;
+          var pts = Array.prototype.map.call(nodes, function (n) {
+            var r = n.getBoundingClientRect();
+            return [((r.left + r.width / 2 - jr.left) / jr.width * 100),
+                    (r.top + r.height / 2 - jr.top)];
+          });
+          var d = "M " + pts[0][0] + " " + pts[0][1];
+          for (var i = 1; i < pts.length; i++) {
+            var p0 = pts[i - 1], p1 = pts[i];
+            var my = (p0[1] + p1[1]) / 2;
+            d += " C " + p0[0] + " " + my + ", " + p1[0] + " " + my +
+              ", " + p1[0] + " " + p1[1];
+          }
+          var old = journey.querySelector("svg.st-line");
+          if (old) old.remove();
+          var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+          svg.setAttribute("class", "st-line");
+          svg.setAttribute("viewBox", "0 0 100 " + jr.height);
+          svg.setAttribute("preserveAspectRatio", "none");
+          svg.setAttribute("aria-hidden", "true");
+          var curIdx = 0;
+          nodes.forEach(function (n, ni) {
+            if (n.classList.contains("current")) curIdx = ni;
+          });
+          var frac = nodes.length > 1 ? curIdx / (nodes.length - 1) : 0;
+          svg.innerHTML =
+            '<defs><linearGradient id="st-grad" x1="0" y1="0" x2="0" y2="1">' +
+            '<stop offset="0" stop-color="#f59e0b"/>' +
+            '<stop offset="' + frac.toFixed(3) + '" stop-color="#f59e0b"/>' +
+            '<stop offset="' + Math.min(1, frac + 0.02).toFixed(3) +
+            '" stop-color="#a78bfa"/>' +
+            '<stop offset="1" stop-color="#38bdf8"/></linearGradient></defs>' +
+            '<path d="' + d + '" fill="none" stroke="url(#st-grad)" ' +
+            'stroke-width="2.5" stroke-linecap="round" ' +
+            'vector-effect="non-scaling-stroke" opacity=".85" ' +
+            'style="filter:drop-shadow(0 0 6px rgba(167,139,250,.8))"/>';
+          journey.insertBefore(svg, journey.firstChild);
+        });
+
+        wrap.querySelectorAll("[data-st-lesson]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var id = btn.dataset.stLesson;
+            var now = state();
+            if (!lessonUnlocked(now, id)) { toast(lockReason(now, id)); return; }
+            if (!openLesson(id)) {
+              toast(L("لحظة… بنفتح الدرس من المسار تحت.",
+                      "One moment… opening the lesson below."));
+              var fold = document.querySelector(".tp-fold");
+              if (fold && fold.getAttribute("aria-expanded") !== "true") fold.click();
+              setTimeout(function () { openLesson(id); }, 450);
+            }
+          });
+        });
+        wrap.querySelectorAll("[data-st-assess]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var lv = btn.dataset.stAssess;
+            var now = state();
+            if (gateLevel(now) === lv || assessmentPassed(now, lv)) {
+              if (!startAssessment(lv)) {
+                toast(L("افتح تقييم " + lv + " من تفاصيل المستويات تحت.",
+                        "Open the " + lv + " assessment from the details below."));
+              }
+            } else {
+              toast(L("مقفل: تقييم نهاية " + lv + " بيفتح بعد ما تخلّص دروسه الستة (" +
+                levelDoneCount(now, lv) + "/6).",
+                "Locked: the " + lv + " assessment opens after its 6 lessons (" +
+                levelDoneCount(now, lv) + "/6)."));
+            }
+          });
+        });
+      }
+
+      /* ---------- nav: 5 on phone, extras in More ---------- */
+      function enhanceNav() {
+        navBtns().forEach(function (b) {
+          var t = b.textContent || "";
+          if (/قاموسي|Dictionary|التحديات|Challenges/.test(t)) {
+            b.classList.add("st-nav-extra");
+          }
+        });
+        var label = currentTabLabel();
+        var extraActive = /قاموسي|Dictionary|التحديات|Challenges/.test(label);
+        navBtns().forEach(function (b) {
+          if (/المزيد|More/.test(b.textContent || "")) {
+            b.classList.toggle("st-nav-active-extra", extraActive);
+          }
+        });
+      }
+      function renderMoreExtra(main) {
+        if (document.getElementById("st-more-extra")) return;
+        var box = document.createElement("section");
+        box.id = "st-more-extra";
+        box.innerHTML =
+          "<h2>" + L("أدواتك", "Your tools") + "</h2>" +
+          '<button type="button" class="st-more-row" data-st-go="dict">' +
+          '<span class="st-more-ic">' + icon("book") + "</span><span><b>" +
+          L("قاموسي", "My dictionary") + "</b><small>" +
+          L("كلماتك المحفوظة ومراجعتها قبل ما تنساها",
+            "Your saved words and their reviews") +
+          '</small></span><span class="st-more-go">' +
+          (lang() === "ar" ? "‹" : "›") + "</span></button>" +
+          '<button type="button" class="st-more-row" data-st-go="ch">' +
+          '<span class="st-more-ic">' + icon("swords") + "</span><span><b>" +
+          L("التحديات", "Challenges") + "</b><small>" +
+          L("العب ضد صاحبك أو خصم عشوائي واكسب XP",
+            "Play a friend or a random opponent and earn XP") +
+          '</small></span><span class="st-more-go">' +
+          (lang() === "ar" ? "‹" : "›") + "</span></button>";
+        main.insertBefore(box, main.firstChild);
+        box.querySelector('[data-st-go="dict"]').addEventListener("click",
+          function () { clickNav("قاموسي", "Dictionary"); });
+        box.querySelector('[data-st-go="ch"]').addEventListener("click",
+          function () {
+            var b = document.getElementById("ch-nav-btn");
+            if (b) b.click(); else clickNav("التحديات", "Challenges");
+          });
+      }
+
+      /* ---------- dispatch ---------- */
+      var lastTab = "";
+      function enhance() {
+        enhanceNav();
+        var main = mainEl();
+        if (!main) return;
+        var inLesson = !!main.querySelector(".lesson-sections");
+        document.body.classList.toggle("st-lesson", inLesson);
+        if (inLesson) {
+          document.body.classList.remove("st-path-on");
+          lastTab = "lesson";
+          return;
+        }
+        var label = currentTabLabel();
+        var tab = /المسار|Path/.test(label) ? "path"
+          : /المزيد|More/.test(label) ? "more"
+          : /الرئيسية|Home/.test(label) ? "home" : "other";
+        if (tab === "path") {
+          renderPath(main);
+          if (lastTab !== "path") {
+            lastTab = "path";
+            setTimeout(function () {
+              var cur = document.querySelector("#st-path .st-node.current");
+              if (cur) {
+                var top = cur.getBoundingClientRect().top + window.scrollY -
+                  window.innerHeight * 0.42;
+                if (top > 240) window.scrollTo({ top: top, behavior: "smooth" });
+              }
+            }, 350);
+          }
+        } else {
+          document.body.classList.remove("st-path-on");
+          if (tab === "more") renderMoreExtra(main);
+          lastTab = tab;
+        }
+      }
+      var queued = false;
+      function schedule() {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(function () {
+          queued = false;
+          try { enhance(); } catch (e) { /* never break the app */ }
+        });
+      }
+      function init() {
+        schedule();
+        new MutationObserver(schedule).observe(document.body,
+          { childList: true, subtree: true });
+        setInterval(schedule, 1800);
+        window.addEventListener("resize", schedule);
       }
       if (document.readyState === "loading") {
         document.addEventListener("DOMContentLoaded", init);
