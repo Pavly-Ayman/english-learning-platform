@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fynlecsdqlwjcgjomfcj.supabase.co" crossorigin />
     <meta
       name="description"
-      content="اتكلم English بثقة خطوة بخطوة: 36 وحدة تعليمية في 6 مستويات من A1 لـC2، كل وحدة درس كامل من 9 خطوات مع مراجعة وتدريب — مسار تأسيس وتدريب عملي، مش وعد سريع."
+      content="تعلّم إنجليزي من الصفر بالعربي، درس واحد في المرة."
     />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234c1d95'/%3E%3Cpath d='M18 14h24a6 6 0 0 1 6 6v30H24a6 6 0 0 1-6-6z' fill='white'/%3E%3Cpath d='M24 24h16M24 33h16M24 42h10' stroke='%236d28d9' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E" />
     <title>منصة تعليم English A1–C2 للويب</title>
@@ -8894,18 +8894,12 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
             : "";
           if (brandNew) {
             card.innerHTML =
-              "<h1>" + L("اتكلم <bdi dir=\"ltr\">English</bdi> بثقة، خطوة واحدة كل مرة",
-                         "Speak English with confidence, one step at a time") + "</h1>" +
-              '<p class="tp-line">' +
-              L("ابدأ بأول درس دلوقتي، من غير حساب، وعرّف بنفسك بالإنجليزية في 25 دقيقة. المسار 36 وحدة تعليمية في 6 مستويات (A1–C2) — تأسيس وتدريب ومراجعة خطوة بخطوة، مش وعد إن 36 وحدة لوحدها توصّلك C2.",
-                "Start with the first lesson now, no account, and introduce yourself in English in 25 minutes. The path is 36 learning units across 6 levels (A1–C2) — foundations, practice and review step by step, not a promise that 36 units alone take you to C2.") + "</p>" +
-              '<div class="tp-proof"><span>' + L("36 وحدة تعليمية", "36 learning units") + "</span><span>" +
-              L("6 مستويات", "6 levels") + "</span><span>" +
-              L("كل درس 9 خطوات", "9 steps per lesson") + "</span></div>" +
+              "<h1>" + L("تعلّم إنجليزي من الصفر بالعربي",
+                         "Learn English from zero, in Arabic") + "</h1>" +
               '<button type="button" class="tp-primary" data-tp-first="1">' +
-              L("جرّب أول درس", "Try the first lesson") + "</button>" +
+              L("ابدأ أول درس", "Start the first lesson") + "</button>" +
               '<button type="button" class="tp-secondary" data-tp-placement="1">' +
-              L("أو اعرف مستواك الأول (18 سؤالًا)", "Or find your level first (18 questions)") + "</button>" +
+              L("أعرف مستواي", "Find my level") + "</button>" +
               guestDone;
           } else {
             var result = contSub.replace(/^القاعدة:\s*/, "").replace(/^Grammar:\s*/, "");
@@ -8914,16 +8908,10 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
               ? L(TP_TITLES[action.id][0], TP_TITLES[action.id][1])
               : contTitle;
             var countsLine = L(
-              "خلّصت " + doneCount + " من 36 درس" +
-                (counts.placed ? " (منهم " + counts.placed +
-                  " عدّيتهم باختبار التحديد)" : "") +
-                " · أتقنت " + counts.mastered +
-                ' · <bdi dir="ltr">' + level + "</bdi>: " + levelDone +
-                ' من 6 · <bdi dir="ltr">' + (st.profile.xp || 0) +
-                " XP</bdi> (نقط تقدمك)",
-              doneCount + " of 36 lessons done · " + counts.mastered +
-                " mastered · " + level + ": " + levelDone + " of 6 · " +
-                (st.profile.xp || 0) + " XP");
+              "مستوى " + ({ A1: "مبتدئ", A2: "مبتدئ متقدم", B1: "متوسط",
+                B2: "متوسط متقدم", C1: "متقدم", C2: "إتقان" }[level] || level) +
+                ' <bdi dir="ltr">' + level + "</bdi>",
+              "Level " + level);
             card.innerHTML =
               "<h1>" + L("أذاكر إيه دلوقتي؟", "What do I study now?") + "</h1>" +
               '<p class="tp-line"><b>' + esc(title) + "</b>" +
@@ -8936,10 +8924,7 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
                       "its quiz to unlock the next lesson.")
                 : result ? "<br>" + L("هتستخدم: ", "You will use: ") + esc(result) : "") +
               "<br>" + countsLine + "</p>" +
-              '<p class="tp-recommended">' + L(
-                "الخط الموصى بيه: خطوة واحدة بالترتيب من هنا، وبعدها راجع كلماتك المستحقة من «المراجعة». ده كل اللي محتاجه النهاردة.",
-                "Recommended line: one step in order from here, then review your due words. That is all you need today.") +
-              "</p>" +
+"" +
               '<button type="button" class="tp-primary" data-tp-continue="1">' +
               (retry ? L("راجع وأتقن الدرس", "Review and master it")
                      : L("كمّل", "Continue")) + "</button>" + guestDone;
@@ -11965,15 +11950,18 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
       }
 
       /* ---------- admin (لوحة الإدارة) ---------- */
-      /* Admin gate: no owner identity is baked into the page.
-         The dashboard opens only when admin mode was enabled on
-         this device; edits are local to the device. Real data
-         protection is server-side: Supabase RLS own-rows policies
-         (and, later, an admin custom claim / backend check), so
-         opening this screen can never read another student's rows. */
+      /* Admin gate: verified owner identity only. The dashboard
+         opens only for a signed-in Supabase user carrying an
+         admin claim (app_metadata.admin / role=admin, set
+         server-side in Supabase). A local flag or a URL parameter
+         never enables it; student data stays behind RLS. */
       function isAdmin() {
         var s = session();
-        return { local: !!p2store().adminFlag, signedIn: !!(s && s.user) };
+        var u = (s && s.user) || {};
+        var meta = u.app_metadata || u.appMetadata || {};
+        var verified = meta.admin === true || meta.role === "admin" ||
+          u.role === "admin";
+        return { local: verified, signedIn: !!(s && s.user) };
       }
       function edits() {
         var m = p2store();
@@ -11996,8 +11984,8 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
             "</p></div>" +
             '<section class="p2-card"><h3>' + L("مقفولة", "Locked") + "</h3>" +
             '<p class="p2-sub">' + L(
-              "اللوحة بتفتح بس على جهاز صاحب المنصة اللي وضع الإدارة مفعّل عليه أصلًا. مفيش تفعيل ذاتي من هنا — وحماية بيانات الطلاب الحقيقية من صلاحيات Supabase RLS والباك إند.",
-              "The dashboard opens only on the owner's device where admin mode is already enabled. There is no self-service enablement here — real student-data protection comes from Supabase RLS policies and the backend.") +
+              "اللوحة بتفتح بس لحساب صاحب المنصة الموثّق في Supabase. مفيش تفعيل ذاتي من هنا.",
+              "The dashboard opens only for the verified owner account in Supabase. There is no self-service enablement here.") +
             "</p></section>";
           return;
         }
@@ -12011,11 +11999,8 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
         ];
         wrap.innerHTML =
           '<div class="p2-hero"><h2>' + L("لوحة الإدارة", "Admin dashboard") + "</h2>" +
-          "<p>" + (gate.signedIn
-            ? L("وضع إدارة على الجهاز ده وانت مسجل دخول.", "Admin mode on this device, signed in.")
-            : L("وضع إدارة محلي على الجهاز ده.", "Local admin mode on this device.")) +
-          " " + L("عدّل المحتوى من هنا من غير ما تلمس الكود.",
-            "Edit content here without touching code.") + "</p></div>" +
+          "<p>" + L("حساب صاحب المنصة الموثّق.",
+            "Verified owner account.") + "</p></div>" +
           '<div class="p2-tabs">' + tabs.map(function (t) {
             return '<button type="button" class="p2-chip" data-p2-tab="' + t[0] +
               '" aria-pressed="' + (adminTab === t[0]) + '">' + t[1] + "</button>";
@@ -13557,11 +13542,11 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
           '<div class="p2-entry">' +
           '<button type="button" data-p2-open="tutor">' + icon("chat") +
           "<span><b>" + L("المدرس الذكي", "AI Tutor") + "</b> <span>" +
-          L("شرح وتصحيح ومحادثة واختبارات على مستواك", "Explanation, correction, conversation and quizzes at your level") +
+          L("اسأل واتدرّب", "Ask and practise") +
           "</span></span></button>" +
           '<button type="button" data-p2-open="weekly">' + icon("calendar") +
           "<span><b>" + L("خطة الأسبوع", "Weekly plan") + "</b> <span>" +
-          L("أيامك السبعة وشهاداتك وإنجازاتك وسلسلتك", "Your seven days, certificates, achievements and streak") +
+          L("أسبوعك وشهاداتك", "Your week and certificates") +
           "</span></span></button>" +
           (isAdmin().local
             ? '<button type="button" data-p2-open="admin">' + icon("shield") +
@@ -15587,15 +15572,13 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
           '<button type="button" class="st-more-row" data-st-go="dict">' +
           '<span class="st-more-ic">' + icon("book") + "</span><span><b>" +
           L("قاموسي", "My dictionary") + "</b> <small>" +
-          L("كلماتك المحفوظة ومراجعتها قبل ما تنساها",
-            "Your saved words and their reviews") +
+          L("كلماتك المحفوظة", "Your saved words") +
           '</small></span><span class="st-more-go">' +
           (lang() === "ar" ? "‹" : "›") + "</span></button>" +
           '<button type="button" class="st-more-row" data-st-go="ch">' +
           '<span class="st-more-ic">' + icon("swords") + "</span><span><b>" +
           L("التحديات", "Challenges") + "</b> <small>" +
-          L("استخدم اللغة بجد: جمل وتسجيل واستماع — نقط على تحسّنك، مش سرعتك",
-            "Use the language for real: sentences, recording, listening — points for improvement, not speed") +
+          L("العب واتدرّب", "Play and practise") +
           '</small></span><span class="st-more-go">' +
           (lang() === "ar" ? "‹" : "›") + "</span></button>";
         main.insertBefore(box, main.firstChild);
@@ -18914,6 +18897,688 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
           backButtons(main);
           askInline(main);
           mistakesOnce(main);
+        } catch (e) { /* never break the app */ }
+      }
+      function schedule() {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(function () {
+          queued = false;
+          enhance();
+        });
+      }
+      function init() {
+        schedule();
+        new MutationObserver(schedule).observe(document.body, {
+          childList: true, subtree: true, attributes: true,
+          attributeFilter: ["hidden", "aria-current", "class"]
+        });
+        setInterval(schedule, 1200);
+      }
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", init);
+      } else init();
+    })();
+    </script>
+    <style id="cl2-layer">
+    /* ===== Radical cleanup: one goal per screen =====
+       Guest = one headline + one big start. Home = next lesson
+       (+ due review only when there is one). Extras stay hidden
+       until the first lesson is finished. Nothing is deleted:
+       hidden boxes keep their data and return after lesson one. */
+    .cl-hide { display: none !important; }
+    /* guest / first-time home */
+    body.cl-new #db-home, body.cl-new #rm-today, body.cl-new #p2-ask { display: none !important; }
+    body.cl-new #tp-home { text-align: center; padding: 34px 22px 28px; }
+    body.cl-new #tp-home h1 {
+      font-size: clamp(1.7rem, 7vw, 2.6rem); line-height: 1.35;
+      margin: 0 0 22px; font-weight: 900;
+    }
+    body.cl-new #tp-home .tp-primary {
+      width: 100%; min-height: 64px; font-size: 1.25rem; font-weight: 900;
+    }
+    .cl-small-row {
+      display: flex; gap: 18px; justify-content: center; flex-wrap: wrap;
+      margin-top: 14px;
+    }
+    .cl-small-row button, #tp-home .tp-secondary.cl-small {
+      background: none; border: 0; cursor: pointer; font-family: inherit;
+      min-height: 48px; padding: 10px 6px; font-weight: 800;
+      font-size: 1rem; color: var(--dim); text-decoration: underline;
+      text-underline-offset: 4px; width: auto;
+    }
+    /* home (started): next lesson + due review, nothing else */
+    #db-home .db-hero { margin-bottom: 12px; }
+    #db-home .db-hero h2 { font-size: 1rem; color: var(--dim); }
+    #db-home .db-lesson { font-size: 1.45rem; font-weight: 900; line-height: 1.45; }
+    #db-home .db-primary { min-height: 60px; font-size: 1.12rem; }
+    .cl-due {
+      display: flex; width: 100%; align-items: center; gap: 10px;
+      min-height: 56px; padding: 12px 16px; cursor: pointer;
+      border-radius: 16px; font-family: inherit; font-weight: 900;
+      font-size: 1.02rem; color: var(--text); text-align: start;
+      background: var(--surface);
+      border: 1px solid rgba(167, 139, 250, .45);
+    }
+    /* More: short rows, no descriptions, no group labels */
+    .st-more-row, .p2-entry button { min-height: 56px !important; }
+    .st-more-row small, .p2-entry button span span { display: none !important; }
+    /* path: calm head, human level names */
+    #st-path .st-path-head h2 { margin-bottom: 4px; }
+    .st-level-tag { font-weight: 900; }
+    #fx-placement.cl-quiet {
+      background: none; border: 0; box-shadow: none;
+      padding: 2px 0 8px; margin: 0; text-align: center;
+    }
+    #fx-placement.cl-quiet button {
+      background: none; color: var(--dim); font-weight: 800;
+      text-decoration: underline; text-underline-offset: 4px;
+      min-height: 48px; padding: 10px 6px;
+    }
+    #sq2-foundation-card h3 { margin-bottom: 10px; }
+    /* lesson goal screen */
+    .cl-goal {
+      text-align: center; padding: 40px 22px 30px; border-radius: 24px;
+      background: var(--surface); color: var(--text);
+      border: 1px solid rgba(167, 139, 250, .4);
+    }
+    .cl-goal .cl-goal-kicker { color: var(--dim); font-weight: 800; margin: 0 0 8px; }
+    .cl-goal h2 { font-size: clamp(1.5rem, 6vw, 2.1rem); margin: 0 0 12px; line-height: 1.4; }
+    .cl-goal p { font-size: 1.12rem; line-height: 1.8; margin: 0 0 24px; }
+    .cl-goal button {
+      width: 100%; min-height: 62px; border: 0; cursor: pointer;
+      border-radius: 16px; font-family: inherit; font-weight: 900;
+      font-size: 1.2rem; color: #fff;
+      background: linear-gradient(120deg, #7c3aed, #2563eb);
+    }
+    /* review: one count line */
+    .cl-review-count {
+      font-size: 1.15rem; font-weight: 900; margin: 0 0 12px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .cl-goal button, .cl-due { transition: none !important; }
+    }
+    </style>
+    <script>
+    /* ===== Radical cleanup =====
+       One source for review numbers (due words + open mistakes,
+       counted once here and written everywhere), extras hidden
+       until the first lesson is finished, home reduced to the
+       next lesson plus due review, short labels everywhere.
+       Core features, locking, mastery, sync and Android back
+       are untouched: boxes are hidden, never deleted. */
+    (function () {
+      "use strict";
+      var LEVEL_AR = { A1: "مبتدئ", A2: "مبتدئ متقدم", B1: "متوسط",
+        B2: "متوسط متقدم", C1: "متقدم", C2: "إتقان" };
+      var goalSeen = {};
+      function lang() { return document.documentElement.lang === "en" ? "en" : "ar"; }
+      function L(ar, en) { return lang() === "ar" ? ar : en; }
+      function readJson(key) {
+        try {
+          var v = JSON.parse(localStorage.getItem(key) || "null");
+          return v && typeof v === "object" ? v : {};
+        } catch (e) { return {}; }
+      }
+      function state() {
+        var s = readJson("english-a1-b2-learner-state-v1");
+        return { profile: s.profile || {},
+          lessons: Array.isArray(s.lessons) ? s.lessons : [],
+          words: Array.isArray(s.words) ? s.words : [],
+          mistakes: Array.isArray(s.mistakes) ? s.mistakes : [] };
+      }
+      function signedIn() {
+        var s = readJson("english-platform-supabase-session");
+        return !!(s && s.user);
+      }
+      function foundationFinished() {
+        var f = ((readJson("english-roadmap-v1").masteryV2 || {}).foundation) || {};
+        return Object.keys(f).some(function (k) { return f[k] && f[k].finished; });
+      }
+      function started(st) {
+        return st.lessons.length > 0 || !!st.profile.placementLevel ||
+          foundationFinished();
+      }
+      /* THE review count: every screen reads these three numbers. */
+      function reviewCounts(st) {
+        var due = st.words.filter(function (w) {
+          return new Date(w.dueAt).getTime() <= Date.now();
+        }).length;
+        var mistakes = st.mistakes.filter(function (m) {
+          return !m.resolved;
+        }).length;
+        return { due: due, mistakes: mistakes, total: due + mistakes };
+      }
+      function mainEl() {
+        return document.querySelector(
+          "#root div.mx-auto.w-full.max-w-5xl, #root div.mx-auto.w-full.max-w-3xl, #root main");
+      }
+      function tabLabel() {
+        var b = document.querySelector('.app-nav button[aria-current="page"]');
+        return b ? (b.getAttribute("aria-label") || b.textContent || "") : "";
+      }
+      function hide(el) {
+        if (!el || el.classList.contains("cl-hide")) return;
+        el.classList.add("cl-hide");
+        el.hidden = true;
+        el.setAttribute("aria-hidden", "true");
+        el.dataset.clHidden = "1";
+      }
+      function show(el) {
+        if (!el || !el.dataset.clHidden) return;
+        el.classList.remove("cl-hide");
+        el.hidden = false;
+        el.removeAttribute("aria-hidden");
+        delete el.dataset.clHidden;
+      }
+      function setText(el, txt) {
+        if (el && el.textContent !== txt) el.textContent = txt;
+      }
+      function clickNav(ar, en) {
+        var btns = document.querySelectorAll(".app-nav button");
+        for (var i = 0; i < btns.length; i++) {
+          var t = (btns[i].getAttribute("aria-label") || "") + " " +
+            btns[i].textContent;
+          if (t.indexOf(ar) !== -1 || t.indexOf(en) !== -1) {
+            btns[i].click(); return true;
+          }
+        }
+        return false;
+      }
+      function gotoLogin() {
+        clickNav("المزيد", "More");
+        var tries = 0;
+        var timer = setInterval(function () {
+          tries++;
+          var btns = document.querySelectorAll("#root button");
+          for (var i = 0; i < btns.length; i++) {
+            if (/^تسجيل الدخول$|^Log in$/.test(btns[i].textContent.trim())) {
+              clearInterval(timer); btns[i].click(); return;
+            }
+          }
+          if (tries > 16) clearInterval(timer);
+        }, 200);
+      }
+
+      /* ---------- nav + extras gate (until first lesson) ---------- */
+      var EXTRA_NAV = /التحديات|Challenges|قاموسي|Dictionary|المراجعة|Revision|المدرس|Tutor/;
+      function gateNav(isStarted) {
+        document.body.classList.toggle("cl-new", !isStarted);
+        document.querySelectorAll(".app-nav button").forEach(function (b) {
+          var t = (b.getAttribute("aria-label") || "") + " " + b.textContent;
+          if (EXTRA_NAV.test(t)) {
+            if (isStarted) show(b); else hide(b);
+          }
+        });
+        /* floating ask-the-tutor is an extra too */
+        var ask = document.getElementById("p2-ask");
+        if (ask && !isStarted) hide(ask);
+        else if (ask) show(ask);
+        /* if a hidden extra screen is somehow open, go home */
+        if (!isStarted && EXTRA_NAV.test(tabLabel()) &&
+            !document.querySelector(".lesson-sections")) {
+          var ch = document.getElementById("ch-page");
+          var p2 = document.getElementById("p2-page");
+          if ((!ch || ch.hidden) && (!p2 || p2.hidden)) {
+            clickNav("الرئيسية", "Home");
+          }
+        }
+      }
+
+      /* ---------- guest / first-time home ---------- */
+      function guestHome(main, isStarted) {
+        if (isStarted || !/الرئيسية|Home/.test(tabLabel())) return;
+        if (main.querySelector(".lesson-sections")) return;
+        var card = document.getElementById("tp-home");
+        if (card) {
+          show(card);
+          var h1 = card.querySelector("h1");
+          setText(h1, L("تعلّم إنجليزي من الصفر بالعربي",
+                        "Learn English from zero, in Arabic"));
+          card.querySelectorAll(".tp-line, .tp-proof, .tp-recommended")
+            .forEach(hide);
+          var primary = card.querySelector("[data-tp-first], .tp-primary");
+          setText(primary, L("ابدأ أول درس", "Start the first lesson"));
+          var secondary = card.querySelector("[data-tp-placement], .tp-secondary");
+          if (secondary) {
+            secondary.classList.add("cl-small");
+            setText(secondary, L("أعرف مستواي", "Find my level"));
+          }
+          /* small row: أعرف مستواي · عندي حساب */
+          var row = card.querySelector(".cl-small-row");
+          if (!row) {
+            row = document.createElement("div");
+            row.className = "cl-small-row";
+            card.appendChild(row);
+          }
+          if (secondary && secondary.parentNode !== row) row.appendChild(secondary);
+          var acct = row.querySelector("[data-cl-account]");
+          if (!signedIn() && !acct) {
+            acct = document.createElement("button");
+            acct.type = "button";
+            acct.dataset.clAccount = "1";
+            acct.textContent = L("عندي حساب", "I have an account");
+            acct.addEventListener("click", gotoLogin);
+            row.appendChild(acct);
+          } else if (signedIn() && acct) acct.remove();
+        }
+        if (!card) return;
+        /* everything else on the guest home goes away */
+        main.querySelectorAll(
+          "#db-home, #rm-today, #cx-home-details, #sq2-placement-card, " +
+          ":scope > section.cx-guest, :scope > div.grid, .tp-fold")
+          .forEach(hide);
+        main.querySelectorAll(":scope > section, :scope > div").forEach(function (el) {
+          if (el.id !== "tp-home" && !el.querySelector("#tp-home")) hide(el);
+        });
+        main.querySelectorAll("button").forEach(function (b) {
+          if (/^تفاصيل|^Details/.test(b.textContent.trim()) &&
+              !b.closest("#tp-home")) hide(b);
+        });
+      }
+
+      /* ---------- home (started): next lesson + due review ---------- */
+      function startedHome(main, st, counts) {
+        if (!/الرئيسية|Home/.test(tabLabel())) return;
+        if (main.querySelector(".lesson-sections")) return;
+        var db = document.getElementById("db-home");
+        if (db) {
+          show(db);
+          [".db-head", ".db-welcome", ".db-plan", ".db-fold",
+           ".db-due-clear", ".db-tags"].forEach(function (sel) {
+            db.querySelectorAll(sel).forEach(hide);
+          });
+          var hero = db.querySelector(".db-hero");
+          if (hero) {
+            var h2 = hero.querySelector("h2");
+            var level = st.profile.placementLevel || "A1";
+            /* next lesson level wins when the tag carried one */
+            var tagText = (db.querySelector(".db-tag") || {}).textContent || "";
+            var m = tagText.match(/\b(A1|A2|B1|B2|C1|C2)\b/);
+            if (m) level = m[1];
+            setText(h2, L("درسك الجاي · مستوى " +
+              (LEVEL_AR[level] || level) + " " + level,
+              "Your next lesson · " + level));
+            var sub = hero.querySelector(".db-sub");
+            if (sub) {
+              var short = sub.textContent.split("·")[0].trim();
+              if (short && short.length < sub.textContent.length) {
+                setText(sub, short);
+              }
+            }
+            var primary = hero.querySelector(".db-primary");
+            if (primary && /ذاكر الدرس ده دلوقتي|Study this lesson now/
+                .test(primary.textContent)) {
+              primary.textContent = L("كمّل الدرس", "Continue the lesson");
+            }
+          }
+          /* due review: one row, only when something is due */
+          var dueRow = db.querySelector(".db-due-row");
+          if (counts.total > 0) {
+            if (dueRow) {
+              show(dueRow);
+              var b = dueRow.querySelector("b");
+              setText(b, L("راجع: " + counts.total + " للمراجعة",
+                           "Review: " + counts.total + " due"));
+              dueRow.querySelectorAll("small").forEach(hide);
+            } else if (db.querySelector(".cl-due")) {
+              setText(db.querySelector(".cl-due"),
+                L("راجع: " + counts.total + " للمراجعة",
+                  "Review: " + counts.total + " due"));
+            } else {
+              var btn = document.createElement("button");
+              btn.type = "button"; btn.className = "cl-due";
+              btn.textContent = L("راجع: " + counts.total + " للمراجعة",
+                                  "Review: " + counts.total + " due");
+              btn.addEventListener("click", function () {
+                clickNav("المراجعة", "Revision");
+              });
+              db.appendChild(btn);
+            }
+          } else {
+            if (dueRow) hide(dueRow);
+            var clDue = db.querySelector(".cl-due");
+            if (clDue) clDue.remove();
+          }
+        }
+        /* no shortcuts / plan / stats boxes on home */
+        main.querySelectorAll(
+          "#rm-today, #cx-home-details, #sq2-placement-card, .tp-fold, " +
+          ":scope > section.cx-guest, :scope > div.grid")
+          .forEach(hide);
+        main.querySelectorAll("button").forEach(function (b) {
+          if (/^تفاصيل|^Details/.test(b.textContent.trim())) hide(b);
+        });
+        var tp = document.getElementById("tp-home");
+        if (tp && db) hide(tp);
+        else if (tp && !db) {
+          /* fallback card: strip counts + advice paragraph */
+          tp.querySelectorAll(".tp-recommended, .tp-proof, .cl-small-row")
+            .forEach(hide);
+          var firstBtn = tp.querySelector("[data-tp-first]");
+          if (firstBtn) {
+            setText(firstBtn, L("كمّل الدرس", "Continue the lesson"));
+            if (!firstBtn.dataset.clGoPath) {
+              firstBtn.dataset.clGoPath = "1";
+              firstBtn.addEventListener("click", function (e) {
+                e.preventDefault(); e.stopPropagation();
+                clickNav("المسار", "Path");
+              }, true);
+            }
+          }
+          var h1 = tp.querySelector("h1");
+          setText(h1, L("درسك الجاي", "Your next lesson"));
+          var dueBtn = tp.querySelector(".cl-due");
+          if (counts.total > 0 && !dueBtn) {
+            dueBtn = document.createElement("button");
+            dueBtn.type = "button"; dueBtn.className = "cl-due";
+            dueBtn.addEventListener("click", function () {
+              clickNav("المراجعة", "Revision");
+            });
+            tp.appendChild(dueBtn);
+          }
+          if (dueBtn && counts.total > 0) {
+            setText(dueBtn, L("راجع: " + counts.total + " للمراجعة",
+                              "Review: " + counts.total + " due"));
+          } else if (dueBtn) dueBtn.remove();
+        }
+      }
+
+      /* ---------- More: short list, no duplicates ---------- */
+      function cleanMore(main, isStarted) {
+        if (!/المزيد|More/.test(tabLabel())) return;
+        main.querySelectorAll(".fx-group-label").forEach(hide);
+        var extra = document.getElementById("st-more-extra");
+        var p2 = document.getElementById("p2-more");
+        if (!isStarted) {
+          hide(extra); hide(p2);
+        } else {
+          show(extra); show(p2);
+          if (extra) extra.querySelectorAll("h2").forEach(hide);
+          if (p2) p2.querySelectorAll("h3").forEach(hide);
+        }
+        /* exam / stories / writing / phonetics entries wait */
+        if (!isStarted) {
+          main.querySelectorAll("button, section").forEach(function (el) {
+            var head = el.querySelector(":scope > h2, :scope > h3");
+            var t = (head ? head.textContent : el.textContent || "").trim();
+            if (/^(قصص|كتابة|نطق|امتحان|Stories|Writing|Phonetics|Exam)\b/.test(t)) {
+              hide(el);
+            }
+          });
+        }
+        /* account card: short line only */
+        main.querySelectorAll("section p").forEach(function (p) {
+          if (/وضع الزائر|guest mode|تقدمك محفوظ على هذا الجهاز/.test(p.textContent)) {
+            setText(p, L("تقدمك محفوظ على الجهاز ده.",
+                         "Your progress is saved on this device."));
+          }
+        });
+      }
+
+      /* ---------- path: clear start, fewer counters ---------- */
+      function cleanPath(main, st, isStarted) {
+        if (!/المسار|Path/.test(tabLabel())) return;
+        if (main.querySelector(".lesson-sections")) return;
+        var beginner = !st.profile.placementLevel ||
+          st.profile.placementLevel === "A1";
+        /* no search for beginners */
+        if (beginner) {
+          main.querySelectorAll('input[type="search"], input[placeholder*="بحث"], ' +
+            'input[placeholder*="ابحث"], input[placeholder*="Search"]')
+            .forEach(function (input) {
+              hide(input.closest("div, form, section") || input);
+            });
+        }
+        /* placement: one small link, not a big card */
+        var place = document.getElementById("fx-placement");
+        if (place) {
+          place.classList.add("cl-quiet");
+          place.querySelectorAll("h3, p").forEach(hide);
+          place.querySelectorAll("button").forEach(function (b) {
+            if (/اختبار|placement|test/i.test(b.textContent)) {
+              setText(b, L("أعرف مستواي", "Find my level"));
+            }
+          });
+        }
+        /* foundation card: title + units, no long paragraph */
+        var f = document.getElementById("sq2-foundation-card");
+        if (f) {
+          f.querySelectorAll(":scope > p").forEach(hide);
+          var fh = f.querySelector("h3");
+          setText(fh, L("ابدأ من هنا", "Start here"));
+          f.querySelectorAll(".sq2-unit small").forEach(function (s) {
+            var parts = s.innerHTML.split("<br>");
+            var status = (parts[parts.length - 1] || "")
+              .replace(/<[^>]+>/g, "").trim();
+            var short = /مفتوحة|ابدأ دلوقتي|Open|Start now/.test(status) ? L("ابدأ دلوقتي", "Start now")
+              : /أتقنتها|Mastered/.test(status) ? L("أتقنتها ✓", "Mastered ✓")
+              : /خلّصتها|Finished/.test(status) ? L("خلّصتها", "Finished")
+              : L("مقفلة", "Locked");
+            if (s.textContent !== short) s.textContent = short;
+          });
+        }
+        /* journey: no counters paragraph, no streak/XP chips,
+           human level names, short node labels */
+        var journey = document.getElementById("st-path");
+        if (journey) {
+          if (!isStarted) hide(journey);
+          else {
+            show(journey);
+            journey.querySelectorAll(".st-path-sub, .db-chips").forEach(hide);
+            journey.querySelectorAll(".st-level-tag").forEach(function (tag) {
+              var m = tag.textContent.match(/\b(A1|A2|B1|B2|C1|C2)\b/);
+              if (m && lang() === "ar") {
+                setText(tag, "مستوى " + LEVEL_AR[m[1]] + " " + m[1]);
+              }
+            });
+            journey.querySelectorAll(".st-label small").forEach(function (s) {
+              var t = s.textContent;
+              var short = /ذاكر ده دلوقتي|ابدأ من هنا|Study this now|Start here/.test(t)
+                ? L("ابدأ من هنا", "Start here")
+                : /راجع وأتقن|Review and master/.test(t)
+                ? L("راجع وأتقن ده الأول", "Review and master this first")
+                : /خلّصته|Done/.test(t) ? L("خلّصته ✓", "Done ✓")
+                : /مفتوح|Open/.test(t) ? L("مفتوح", "Open")
+                : /عدّيته|Passed/.test(t) ? L("عدّيته ✓", "Passed ✓")
+                : L("مقفلة", "Locked");
+              if (t !== short) s.textContent = short;
+            });
+            journey.querySelectorAll(".sq2-badge").forEach(hide);
+          }
+        }
+        /* duplicate tracks / curriculum stay folded away */
+        ["#tk-tracks", "#rm-curriculum", "#rm-path-top"].forEach(function (sel) {
+          main.querySelectorAll(sel).forEach(hide);
+        });
+        main.querySelectorAll(".tp-fold").forEach(hide);
+      }
+
+      /* ---------- review + dictionary: one count ---------- */
+      function cleanReview(main, counts) {
+        var tab = tabLabel();
+        var isReview = /المراجعة|Revision/.test(tab);
+        var isDict = /قاموسي|Dictionary/.test(tab);
+        if (!isReview && !isDict) return;
+        if (isReview) {
+          var first = main.querySelector(":scope > section");
+          if (first && !first.querySelector(".cl-review-count")) {
+            var line = document.createElement("p");
+            line.className = "cl-review-count";
+            first.insertBefore(line, first.children[1] || null);
+          }
+          var countLine = main.querySelector(".cl-review-count");
+          setText(countLine, counts.total > 0
+            ? L("عندك " + counts.total + " للمراجعة",
+                counts.total + " to review")
+            : L("مفيش مراجعة دلوقتي", "Nothing to review now"));
+          main.querySelectorAll(".tp-fold").forEach(hide);
+          if (counts.total === 0) {
+            main.querySelectorAll("p").forEach(function (p) {
+              if (/مفيش كلمات مستحقة|No words due/.test(p.textContent)) hide(p);
+            });
+          }
+        }
+        /* dictionary note: short */
+        var note = document.getElementById("tk-dict-note");
+        if (note) hide(note);
+      }
+
+      /* ---------- lesson: one goal screen, one thing per step ---------- */
+      function cleanLesson(main) {
+        var inLesson = !!main.querySelector(".lesson-sections");
+        var goal = document.getElementById("cl-goal");
+        if (!inLesson) {
+          if (goal) goal.remove();
+          return;
+        }
+        var header = main.querySelector("header");
+        var title = header && header.querySelector("h2")
+          ? header.querySelector("h2").textContent.trim() : "";
+        var stepNote = main.querySelector(".rm-step-note");
+        var stepText = stepNote ? stepNote.textContent : "";
+        var atStart = /الخطوة 1 من|Step 1 of/.test(stepText) || !stepText;
+        var key = title;
+        if (atStart && key && !goalSeen[key]) {
+          if (!goal) {
+            var obj = main.querySelector(".rm-lesson-obj li");
+            goal = document.createElement("section");
+            goal.id = "cl-goal"; goal.className = "cl-goal";
+            goal.innerHTML =
+              '<p class="cl-goal-kicker"></p><h2></h2><p class="cl-goal-obj"></p>' +
+              '<button type="button"></button>';
+            goal.querySelector(".cl-goal-kicker").textContent =
+              L("هدف الدرس", "Lesson goal");
+            goal.querySelector("h2").textContent = title;
+            goal.querySelector(".cl-goal-obj").textContent = obj
+              ? obj.textContent.trim() : "";
+            var btn = goal.querySelector("button");
+            btn.textContent = L("ابدأ", "Start");
+            btn.addEventListener("click", function () {
+              goalSeen[key] = true;
+              goal.remove();
+              main.querySelectorAll(":scope > *").forEach(show);
+              var pager = document.getElementById("sq2-pager");
+              if (pager) show(pager);
+              window.scrollTo({ top: 0 });
+            });
+            main.insertBefore(goal, main.firstChild);
+          }
+          main.querySelectorAll(":scope > *").forEach(function (el) {
+            if (el !== goal) hide(el);
+          });
+          var pager = document.getElementById("sq2-pager");
+          if (pager) hide(pager);
+          return;
+        }
+        if (goal) goal.remove();
+        /* inside the lesson: crumbs/objectives/prev-next-lesson
+           boxes go; step bar + one activity stay */
+        main.querySelectorAll(
+          ".rm-crumbs, .rm-lesson-obj, .rm-lesson-nav, #sq2-a1-banner")
+          .forEach(hide);
+        if (stepNote) {
+          var m = stepText.match(/(الخطوة \d+ من \d+:[^.]+|Step \d+ of \d+:[^.]+)/);
+          if (m) setText(stepNote, m[1].trim());
+        }
+        main.querySelectorAll(".sq2-mastery-chip").forEach(function (chip) {
+          setText(chip, L("الإتقان 80%", "Mastery 80%"));
+        });
+        /* vocab: one word on screen (pager already pages them);
+           drop any intro list above the cards */
+        var vocab = document.getElementById("lesson-vocab");
+        if (vocab && !vocab.classList.contains("tm-hide")) {
+          vocab.querySelectorAll(":scope > p, :scope > ul, :scope > ol")
+            .forEach(hide);
+        }
+      }
+
+      /* ---------- global text cut ---------- */
+      function cleanText(counts) {
+        /* offline toast: one short line */
+        document.querySelectorAll('[role="status"]').forEach(function (el) {
+          if (el.closest(".lesson-sections, #sq2-overlay")) return;
+          if (/مفيش نت دلوقتي/.test(el.textContent) &&
+              el.textContent.length > 30) {
+            el.childNodes.forEach(function (n) {
+              if (n.nodeType === 3 && /مفيش نت/.test(n.textContent)) {
+                n.textContent = L("مفيش نت دلوقتي.", "You're offline.");
+              }
+            });
+            el.querySelectorAll("span, p").forEach(function (s) {
+              if (/مفيش نت/.test(s.textContent)) {
+                setText(s, L("مفيش نت دلوقتي.", "You're offline."));
+              }
+            });
+          }
+        });
+        /* empty-field labels never show */
+        document.querySelectorAll("#root span, #root p, #root small, #root li")
+          .forEach(function (el) {
+            if (el.children.length) return;
+            var t = el.textContent.trim();
+            if (/^(النوع غير محدد|النطق غير مضاف|Type not set|Pronunciation not added)$/
+                .test(t)) hide(el);
+          });
+        /* review numbers: rewrite every visible count from the
+           one source, outside lesson content */
+        var walker = document.createTreeWalker(document.body,
+          NodeFilter.SHOW_TEXT, {
+            acceptNode: function (n) {
+              var p = n.parentElement;
+              if (!p || p.closest(".lesson-sections, #sq2-overlay, " +
+                  "#ch-page, #p2-page, script, style")) {
+                return NodeFilter.FILTER_REJECT;
+              }
+              return NodeFilter.FILTER_ACCEPT;
+            }
+          });
+        var nodes = [];
+        while (walker.nextNode()) nodes.push(walker.currentNode);
+        nodes.forEach(function (n) {
+          var t = n.textContent, next = t;
+          next = next
+            .replace(/\d+\s*كلمة مستحقة/g, counts.due + " كلمة مستحقة")
+            .replace(/\d+\s*غلطة (?:مستنية|مفتوحة)/g,
+                     counts.mistakes + " غلطة مستنية")
+            .replace(/راجع المستحقة \(\d+\)/g,
+                     "راجع المستحقة (" + counts.due + ")")
+            .replace(/جاهز(?:ة)? للمراجعة:?\s*\d+/g,
+                     "للمراجعة: " + counts.total)
+            .replace(/\d+\s*(?:جاهز|جاهزة) للمراجعة/g,
+                     counts.total + " للمراجعة")
+            .replace(/كل شيء (?:مُ?راجَ?ع|مراجع)/g,
+                     counts.total > 0
+                       ? "عندك " + counts.total + " للمراجعة"
+                       : "مفيش مراجعة دلوقتي")
+            .replace(/\d+\s+words due/g, counts.due + " words due")
+            .replace(/\d+\s+open mistakes/g,
+                     counts.mistakes + " open mistakes");
+          if (next !== t) n.textContent = next;
+        });
+        /* bell badge = same total */
+        document.querySelectorAll(".db-badge").forEach(function (b) {
+          setText(b, String(counts.total));
+        });
+      }
+
+      var queued = false;
+      function enhance() {
+        try {
+          var st = state();
+          var isStarted = started(st);
+          var counts = reviewCounts(st);
+          gateNav(isStarted);
+          var main = mainEl();
+          if (main) {
+            guestHome(main, isStarted);
+            if (isStarted) startedHome(main, st, counts);
+            cleanMore(main, isStarted);
+            cleanPath(main, st, isStarted);
+            cleanReview(main, counts);
+            cleanLesson(main);
+          }
+          cleanText(counts);
         } catch (e) { /* never break the app */ }
       }
       function schedule() {
