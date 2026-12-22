@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#05060f" />
+    <link rel="preconnect" href="https://fynlecsdqlwjcgjomfcj.supabase.co" crossorigin />
     <meta
       name="description"
       content="اتعلم English بخط واحد واضح من A1 لـC2: 36 درسًا في 6 مستويات."
@@ -1975,6 +1976,23 @@
     </style>
   </head>
   <body>
+    <!-- ============================================================
+      English Learning Platform A1-C2 — single-file organization
+      [Styles]           <style> layers in <head> (theme, cosmic,
+                         tracks, clarity, teaching, roadmap, p1, p2, p3)
+      [App / Pages]      bundled React app (home, path, lesson,
+                         dictionary/SRS, review, more, auth, placement)
+      [Services]         Supabase auth + sync (8 existing tables),
+                         challenges realtime, Phase 3 sync (6 new tables)
+      [Learning Engine]  strict locking, daily/weekly plans, roadmap
+      [Assessment]       placement diagnostic, skills, mistakes, SRS
+      [AI Tutor]         local engine + secure backend client (Phase 2/3)
+      [Components]       icons, cards, chips, code blocks, banners
+      [Utilities]        esc/L/h helpers inside each layer
+      Heavy admin content (SQL, backend example) is built lazily
+      on tab open; sync is deferred to idle time. No secret keys
+      in the frontend: only the Supabase publishable key.
+    ============================================================= -->
     <div id="root">
       <main style="max-width:42rem;margin:0 auto;padding:4rem 1rem;text-align:center;font-family:Tahoma,system-ui,sans-serif">
         <p style="margin:0" aria-hidden="true"><svg width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="1.4" stroke-linecap="round"><circle cx="12" cy="12" r="5.6" fill="rgba(124,58,237,.25)"/><ellipse cx="12" cy="12" rx="10.4" ry="3.9" transform="rotate(-16 12 12)"/></svg></p>
@@ -9620,6 +9638,45 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
         .p2-send { min-width: 64px; }
       }
     </style>
+    <style id="p3-layer">
+      /* ===== Phase 3: backend/database admin, code blocks, offline ===== */
+      .p3-code-wrap { margin: 12px 0; border: 1px solid var(--border);
+        border-radius: 16px; background: var(--surface-alt); overflow: hidden; }
+      .p3-code-head { display: flex; flex-wrap: wrap; align-items: center;
+        gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+      .p3-code-head b { flex: 1 1 auto; font-size: .92rem; overflow-wrap: anywhere; }
+      .p3-copy { min-height: 44px; padding: 8px 16px; }
+      .p3-code { margin: 0; padding: 14px; text-align: left;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: .8rem; line-height: 1.65; white-space: pre-wrap;
+        overflow-wrap: anywhere; word-break: break-word; color: var(--text);
+        max-height: 420px; overflow-y: auto; }
+      .p3-steps { margin: 8px 0; padding-inline-start: 22px; line-height: 1.85; }
+      .p3-steps li { margin: 6px 0; }
+      .p3-status { display: flex; flex-wrap: wrap; align-items: center;
+        justify-content: space-between; gap: 8px; padding: 10px 0;
+        border-bottom: 1px solid var(--border); }
+      .p3-status code { font-size: .9rem; font-weight: 800; }
+      .p2-tag.warn { background: rgba(245,158,11,.16); color: #f59e0b; }
+      [data-theme="light"] .p2-tag.warn { color: #b45309; }
+      .p3-banner { position: fixed; inset-inline: 12px;
+        bottom: calc(var(--app-nav-height, 65px) + 10px +
+          max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        z-index: 60; padding: 12px 16px; border-radius: 16px;
+        background: #451a03; color: #fde68a; border: 1px solid rgba(245,158,11,.55);
+        font-weight: 800; line-height: 1.7; text-align: center;
+        box-shadow: 0 14px 36px rgba(0,0,0,.4); }
+      [data-theme="light"] .p3-banner { background: #fffbeb; color: #92400e; }
+      .p3-banner[hidden] { display: none; }
+      .p3-banner-close { float: inline-end; min-width: 44px; min-height: 44px;
+        margin-inline-start: 8px; border-radius: 12px; cursor: pointer;
+        border: 1px solid rgba(245,158,11,.55); background: transparent;
+        color: inherit; font-weight: 900; font-size: 1rem; }
+      html.p3-offline .p2-wrap { padding-bottom: 200px; }
+      html.p3-offline #root { padding-bottom: 160px; }
+      @media (min-width: 1024px) { .p3-banner { inset-inline: auto 24px;
+        max-width: 30rem; bottom: 24px; } }
+    </style>
     <script>
     /* ===== Phase 2 layer =====
        المدرس الذكي (AI Tutor) + لوحة الإدارة (Admin) + خطة الأسبوع
@@ -9632,12 +9689,17 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
        sets in لوحة الإدارة; until then the local engine answers and
        the UI says so honestly. Lesson ids, strict 80% locking,
        daily plan, mistakes, skills, challenges, dictionary/SRS and
-       Supabase sync stay with the app itself. */
+       Supabase sync stay with the app itself.
+       Sections below: [Utilities] helpers, [Services] storage,
+       [Learning Engine] catalog + learner context, [AI Tutor]
+       correction + tutor engine + tutor page, [Pages] weekly/
+       certificates/admin, [Components] page shell + nav.
+       Phase 3 (backend readiness, database, offline) is the
+       clearly marked block before the page shell. */
     (function () {
       "use strict";
       var SUPABASE_URL = "https://fynlecsdqlwjcgjomfcj.supabase.co";
       var SUPABASE_KEY = "sb_publishable_7AVp-Lk16v12G8h9PkuGMQ_mlNaaIeR";
-      var OWNER_EMAIL = "pavly0000@gmail.com";
       var LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"];
       var LEVEL_NAMES = { A1: ["المبتدئ", "Beginner"], A2: ["الأساسي", "Elementary"],
         B1: ["المتوسط", "Intermediate"], B2: ["فوق المتوسط", "Upper Intermediate"],
@@ -9724,7 +9786,9 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
           lessonPass: s.lessonPass == null ? 80 : s.lessonPass,
           sequential: s.sequential !== false,
           requireAssessment: s.requireAssessment !== false,
-          backendUrl: s.backendUrl || ""
+          backendUrl: s.backendUrl || "",
+          aiDailyLimit: s.aiDailyLimit == null ? 60 : s.aiDailyLimit,
+          aiTimeoutSec: s.aiTimeoutSec == null ? 20 : s.aiTimeoutSec
         };
       }
       function saveSettings(next) {
@@ -10748,9 +10812,13 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
         el.innerHTML = html;
         chatEl.appendChild(el);
         if (save !== false) {
-          chatHistory.push({ r: role, t: el.textContent.slice(0, 1200) });
+          chatHistory.push({ r: role, t: el.textContent.slice(0, 1200),
+            id: "m" + Date.now().toString(36) + "-" +
+              Math.random().toString(36).slice(2, 8),
+            at: new Date().toISOString() });
           chatHistory = chatHistory.slice(-40);
           var p2 = p2store(); p2.chat = chatHistory; saveP2(p2);
+          if (p2.chatSync === true) p3ScheduleSync(4000);
         }
         scrollChat();
         return el;
@@ -10936,29 +11004,45 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
       function respond(text) {
         var ctx = tutorContext();
         var backend = settings().backendUrl;
-        if (backend && /^https:\/\//.test(backend)) {
-          fetch(backend, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              message: text,
-              context: { level: ctx.level, lesson: ctx.currentId,
-                learnedWords: ctx.learnedWords.slice(0, 200),
-                studiedGrammar: ctx.studiedGrammar,
-                repeatedMistakes: ctx.mistakes.slice(0, 10).map(function (g) {
-                  return { topic: g.m.topic, repeats: g.repeats };
-                }),
-                weakSkill: ctx.skills.weak ? ctx.skills.weak.id : null,
-                prefLang: ctx.prefLang }
-            })
-          }).then(function (r) { return r.ok ? r.json() : null; })
-            .then(function (data) {
-              if (data && data.reply) addMsg("tutor", "<p>" + esc(data.reply) + "</p>");
-              else respondLocal(text, ctx);
-            }).catch(function () { respondLocal(text, ctx); });
+        if (!backend || !/^https:\/\//.test(backend)) {
+          respondLocal(text, ctx);
           return;
         }
-        respondLocal(text, ctx);
+        function fallback(reasonAr, reasonEn) {
+          addMsg("tutor", '<p class="p2-note" style="margin:0">' +
+            L(reasonAr, reasonEn) + "</p>");
+          respondLocal(text, ctx);
+        }
+        if (!navigator.onLine) {
+          fallback("مفيش نت دلوقتي، فجاوبتك من محرك المنصة المحلي. المدرس المباشر هيرجع لما النت يرجع.",
+            "No internet right now, so the local engine answered. The live tutor returns when you are back online.");
+          return;
+        }
+        if (p3AiUsageToday() >= settings().aiDailyLimit) {
+          fallback("خلصت حد رسايل المدرس المباشر لليوم (" +
+              settings().aiDailyLimit + ")، فجاوبتك من المحرك المحلي. الحد بيتصفر بكرة.",
+            "You reached today's live-tutor limit (" +
+              settings().aiDailyLimit + "), so the local engine answered. It resets tomorrow.");
+          return;
+        }
+        var thinking = addMsg("tutor",
+          "<p>" + L("المدرس بيفكر…", "Tutor is thinking…") + "</p>", false);
+        p3CountAiUse();
+        p3CallBackend(text, ctx).then(function (res) {
+          if (thinking) thinking.remove();
+          if (res.reply) {
+            addMsg("tutor", "<p>" + esc(res.reply) + "</p>");
+          } else if (res.error === "rate") {
+            fallback("المدرس المباشر وصل لحد الاستخدام دلوقتي، فجاوبتك من المحرك المحلي. جرّب تاني بعد شوية.",
+              "The live tutor hit its usage limit, so the local engine answered. Try again in a bit.");
+          } else if (res.error === "timeout") {
+            fallback("المدرس المباشر اتأخر في الرد، فجاوبتك من المحرك المحلي بدل ما تستنى.",
+              "The live tutor took too long, so the local engine answered instead of making you wait.");
+          } else {
+            fallback("مش قادر أوصل للمدرس المباشر دلوقتي، فجاوبتك من محرك المنصة المحلي.",
+              "Cannot reach the live tutor right now, so the local engine answered.");
+          }
+        });
       }
       function renderTutor(wrap) {
         var ctx = tutorContext();
@@ -10985,6 +11069,9 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
           '<button type="button" class="p2-chip" data-p2-training="1" aria-pressed="' +
             ctx.training + '">' + L("وضع التدريب: تلميح قبل الإجابة",
               "Training mode: hint before answer") + "</button>" +
+          '<button type="button" class="p2-chip" data-p2-chatsync="1" aria-pressed="' +
+            (p2.chatSync === true) + '">' +
+            L("حفظ المحادثة في حسابي", "Save chat to my account") + "</button>" +
           '<button type="button" class="p2-chip" data-p2-clear="1">' +
             L("محادثة جديدة", "New chat") + "</button></div>" +
           '<div class="p2-chat" id="p2-chat"></div>' +
@@ -10996,10 +11083,15 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
           '<button type="submit" class="p2-btn p2-send">' + L("ابعت", "Send") + "</button>" +
           "</div></form>" +
           '<p class="p2-note">' + (backendOn
-            ? L("المدرس موصول بباك إند آمن من إعدادات الإدارة، وبيقع للمحرك المحلي لو الاتصال فشل.",
-                "The tutor is connected to a secure backend from admin settings, and falls back to the local engine if it fails.")
-            : L("المدرس بيشتغل دلوقتي من دروس المنصة وبياناتك داخل المتصفح. الربط المباشر بخدمة AI هيتم من باك إند آمن لما صاحب المنصة يضيفه — مفيش مفاتيح سرية في المتصفح أبدًا.",
-                "The tutor currently runs from the platform's lessons and your data in the browser. A live AI service connects later through a secure backend the owner adds — secret keys never live in the browser.")) +
+            ? L("المدرس موصول بباك إند آمن من إعدادات الإدارة، ولو الاتصال فشل أو الحد اليومي خلص بيقع للمحرك المحلي وبيقولك.",
+                "The tutor is connected to a secure backend from admin settings; if it fails or the daily limit ends, it falls back to the local engine and tells you.")
+            : L("المدرس بيشتغل دلوقتي من دروس المنصة وبياناتك داخل المتصفح. الربط المباشر بخدمة AI هيتم من باك إند آمن لما صاحب المنصة يضيفه من لوحة الإدارة — مفيش مفاتيح سرية في المتصفح أبدًا.",
+                "The tutor currently runs from the platform's lessons and your data in the browser. A live AI service connects through a secure backend the owner adds in the admin dashboard — secret keys never live in the browser.")) +
+          " " + (p2.chatSync === true
+            ? L("حفظ المحادثة في حسابك شغال: آخر 40 رسالة بتتزامن لصفوفك بس في قاعدة البيانات، وتقدر تقفله وتمسحها من لوحة الإدارة.",
+                "Chat saving is on: your last 40 messages sync to your own database rows only; turn it off or erase them in the admin dashboard.")
+            : L("المحادثة بتتحفظ على جهازك بس، إلا لو فعّلت «حفظ المحادثة في حسابي» فوق.",
+                "Chats are saved on this device only, unless you turn on “Save chat to my account” above.")) +
           "</p></section>";
         chatEl = wrap.querySelector("#p2-chat");
         suppressScroll = true;
@@ -11035,6 +11127,13 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
           var m = p2store();
           m.trainingMode = !(m.trainingMode !== false);
           saveP2(m);
+          renderTutor(wrap);
+        };
+        wrap.querySelector("[data-p2-chatsync]").onclick = function () {
+          var m = p2store();
+          m.chatSync = !(m.chatSync === true);
+          saveP2(m);
+          if (m.chatSync) p3ScheduleSync(600);
           renderTutor(wrap);
         };
         wrap.querySelector("[data-p2-clear]").onclick = function () {
@@ -11385,11 +11484,15 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
       }
 
       /* ---------- admin (لوحة الإدارة) ---------- */
+      /* Admin gate: no owner identity is baked into the page.
+         The dashboard opens only when admin mode was enabled on
+         this device; edits are local to the device. Real data
+         protection is server-side: Supabase RLS own-rows policies
+         (and, later, an admin custom claim / backend check), so
+         opening this screen can never read another student's rows. */
       function isAdmin() {
         var s = session();
-        var email = s && s.user ? (s.user.email || "").toLowerCase() : "";
-        return { owner: email === OWNER_EMAIL,
-          local: !!p2store().adminFlag, email: email };
+        return { local: !!p2store().adminFlag, signedIn: !!(s && s.user) };
       }
       function edits() {
         var m = p2store();
@@ -11405,15 +11508,15 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
       var adminSel = { level: "A1", unitId: "a1-u1", lessonId: "a1-l1" };
       function renderAdmin(wrap) {
         var gate = isAdmin();
-        if (!gate.owner && !gate.local) {
+        if (!gate.local) {
           wrap.innerHTML =
             '<div class="p2-hero"><h2>' + L("لوحة الإدارة", "Admin dashboard") + "</h2>" +
             "<p>" + L("دي منطقة صاحب المنصة بس.", "This area is for the platform owner only.") +
             "</p></div>" +
             '<section class="p2-card"><h3>' + L("مقفولة", "Locked") + "</h3>" +
             '<p class="p2-sub">' + L(
-              "الدخول بحساب المالك (" + OWNER_EMAIL + ")، أو بتفعيل وضع الإدارة على الجهاز ده. التفعيل المحلي بيفتح اللوحة على جهازك بس ومش حماية على السيرفر — الحماية الحقيقية من صلاحيات Supabase والباك إند.",
-              "Sign in with the owner account (" + OWNER_EMAIL + "), or enable admin mode on this device. Local enablement opens the dashboard on your device only and is not server security — real protection comes from Supabase policies and the backend.") +
+              "فعّل وضع الإدارة على الجهاز ده عشان تفتح اللوحة. التفعيل محلي على جهازك بس والتعديلات بتتطبق على الجهاز ده — الحماية الحقيقية لبيانات الطلاب من صلاحيات Supabase RLS والباك إند، مش من الشاشة دي.",
+              "Enable admin mode on this device to open the dashboard. It is local to this device and edits apply here — real protection for student data comes from Supabase RLS policies and the backend, not this screen.") +
             '</p><div class="p2-row">' +
             '<button type="button" class="p2-btn" id="p2-admin-enable">' +
             L("تفعيل وضع الإدارة على الجهاز ده", "Enable admin mode on this device") +
@@ -11428,12 +11531,14 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
           ["content", L("المحتوى", "Content")],
           ["students", L("الطلاب", "Students")],
           ["settings", L("درجات النجاح والتقدم", "Pass marks & progression")],
+          ["backend", L("باك إند المدرس", "Tutor backend")],
+          ["database", L("قاعدة البيانات", "Database")],
           ["data", L("تصدير واستيراد", "Export & import")]
         ];
         wrap.innerHTML =
           '<div class="p2-hero"><h2>' + L("لوحة الإدارة", "Admin dashboard") + "</h2>" +
-          "<p>" + (gate.owner
-            ? L("داخل بحساب المالك.", "Signed in as the owner.")
+          "<p>" + (gate.signedIn
+            ? L("وضع إدارة على الجهاز ده وانت مسجل دخول.", "Admin mode on this device, signed in.")
             : L("وضع إدارة محلي على الجهاز ده.", "Local admin mode on this device.")) +
           " " + L("عدّل المحتوى من هنا من غير ما تلمس الكود.",
             "Edit content here without touching code.") + "</p></div>" +
@@ -11449,6 +11554,8 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
         if (adminTab === "content") renderAdminContent(body);
         else if (adminTab === "students") renderAdminStudents(body);
         else if (adminTab === "settings") renderAdminSettings(body);
+        else if (adminTab === "backend") renderAdminBackend(body);
+        else if (adminTab === "database") renderAdminDatabase(body);
         else renderAdminData(body);
       }
       function renderAdminContent(body) {
@@ -11798,11 +11905,9 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
           (s.requireAssessment ? " checked" : "") + "></label>" +
           "<h3 style=\"margin-top:20px\">" + L("باك إند المدرس الذكي", "AI Tutor backend") + "</h3>" +
           '<p class="p2-sub">' + L(
-            "لما تضيف باك إند آمن فيه مفتاح AI، حط رابط الـendpoint هنا (HTTPS بس). المدرس هيبعتله الرسالة وسياق الطالب ويستنى {reply}، ولو فشل يرجع للمحرك المحلي. مفيش مفاتيح في المتصفح أبدًا.",
-            "When you add a secure backend holding the AI key, put its endpoint URL here (HTTPS only). The tutor sends the message and learner context and expects {reply}, falling back to the local engine on failure. No keys in the browser, ever.") +
-          '</p><label class="p2-label" for="p2-set-backend">Backend endpoint URL</label>' +
-          '<input class="p2-input" id="p2-set-backend" dir="ltr" placeholder="https://your-backend.example/tutor" value="' +
-          esc(s.backendUrl) + '">' +
+            "رابط الباك إند وحدود الاستخدام وخطوات الربط وكود جاهز للنشر موجودين في تبويب «باك إند المدرس» فوق. مفيش مفاتيح سرية في المتصفح أبدًا.",
+            "The backend endpoint, usage limits, setup steps and ready-to-deploy code live in the Tutor backend tab above. No secret keys in the browser, ever.") +
+          "</p>" +
           '<div class="p2-row"><button type="button" class="p2-btn" id="p2-set-save">' +
           L("احفظ الإعدادات", "Save settings") + "</button></div>" +
           '<p class="p2-note" id="p2-set-msg" hidden></p></section>';
@@ -11816,16 +11921,10 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
           next.lessonPass = Math.min(100, Math.max(50, isNaN(lp) ? 80 : lp));
           next.sequential = body.querySelector("#p2-set-sequential").checked;
           next.requireAssessment = body.querySelector("#p2-set-assessment").checked;
-          var url = body.querySelector("#p2-set-backend").value.trim();
-          next.backendUrl = /^https:\/\//.test(url) ? url : "";
           saveSettings(next);
           var el = body.querySelector("#p2-set-msg");
           el.hidden = false;
-          el.textContent = L("اتحفظت الإعدادات.", "Settings saved.") +
-            (url && !next.backendUrl
-              ? " " + L("رابط الباك إند اترفض لأنه مش HTTPS.",
-                  "Backend URL rejected because it is not HTTPS.")
-              : "");
+          el.textContent = L("اتحفظت الإعدادات.", "Settings saved.");
         };
       }
       function renderAdminData(body) {
@@ -11848,8 +11947,8 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
           '<p class="p2-note" id="p2-data-msg" hidden></p></section>' +
           '<section class="p2-card"><h3>' + L("وضع الإدارة", "Admin mode") + "</h3>" +
           '<p class="p2-sub">' + L(
-            "إيقاف وضع الإدارة المحلي على الجهاز ده. حساب المالك بيدخل دايمًا من غيره.",
-            "Turn off local admin mode on this device. The owner account always gets in without it.") +
+            "إيقاف وضع الإدارة على الجهاز ده. تقدر تفعّله تاني من شاشة الإدارة المقفولة.",
+            "Turn off admin mode on this device. You can enable it again from the locked admin screen.") +
           '</p><div class="p2-row"><button type="button" class="p2-btn danger" id="p2-admin-off">' +
           L("أوقف وضع الإدارة المحلي", "Turn off local admin mode") + "</button></div></section>";
         function msg(text) {
@@ -11905,7 +12004,956 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
         };
       }
 
-      /* ---------- page shell + navigation integration ---------- */
+      /* ============================================================
+         PHASE 3 — secure AI backend readiness + database expansion
+         + code organization + offline handling.
+         Section map for this block (single-file organization):
+           [Utilities]        hash, copy, timed fetch, status labels
+           [Services]         Supabase REST upserts + sync engine
+           [Learning Engine]  daily-task rows built from today's plan
+           [Assessment]       skill-performance rows from real activity
+           [AI Tutor]         backend client with honest local fallback
+           [Components]       code block + copy button, status rows
+           [Pages]            admin tabs: Tutor backend, Database
+         Heavy strings (SQL migration, example server code) are built
+         lazily inside functions, only when an admin opens the tab,
+         so first load stays fast. Sync is deferred to idle time.
+         ============================================================ */
+
+      /* ---------- [Utilities] ---------- */
+      function p3Hash(text) {
+        var hash = 5381;
+        for (var i = 0; i < text.length; i++) {
+          hash = ((hash << 5) + hash + text.charCodeAt(i)) >>> 0;
+        }
+        return hash.toString(36);
+      }
+      function p3Slug(text) {
+        return String(text || "").toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "item";
+      }
+      function p3Copy(text, btn) {
+        function done() {
+          if (!btn) return;
+          var old = btn.textContent;
+          btn.textContent = L("اتنسخ ✓", "Copied ✓");
+          setTimeout(function () { btn.textContent = old; }, 1800);
+        }
+        function fallback() {
+          var ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed"; ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand("copy"); } catch (e) {}
+          ta.remove();
+          done();
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done).catch(fallback);
+        } else fallback();
+      }
+      function p3Fetch(url, opts, timeoutMs) {
+        opts = opts || {};
+        if (typeof AbortController === "undefined") return fetch(url, opts);
+        var ctrl = new AbortController();
+        var timer = setTimeout(function () { ctrl.abort(); }, timeoutMs || 12000);
+        opts.signal = ctrl.signal;
+        return fetch(url, opts).then(function (r) {
+          clearTimeout(timer); return r;
+        }, function (e) { clearTimeout(timer); throw e; });
+      }
+      function p3StatusLabel(status) {
+        if (status === "ok") return L("جاهز وبيتزامن ✓", "Ready and syncing ✓");
+        if (status === "missing") return L("الجدول مش موجود لسه — شغّل SQL اللي تحت",
+          "Table not created yet — run the SQL below");
+        if (status === "auth") return L("محتاج تسجيل دخول أو صلاحيات RLS",
+          "Needs sign-in or RLS permission");
+        if (status === "offline") return L("مفيش نت دلوقتي — هيتزامن لما يرجع",
+          "Offline now — will sync when back");
+        if (status === "skipped") return L("مفيش جديد يتزامن", "Nothing new to sync");
+        if (status === "guest") return L("سجّل دخول عشان المزامنة تشتغل",
+          "Sign in for sync to run");
+        return L("مش قادر أتأكد دلوقتي", "Cannot verify right now");
+      }
+
+      /* ---------- [Services] Supabase sync for the new tables ----------
+         Existing 8 tables and their sync stay untouched. These six
+         tables are additive; every write is an upsert on a unique
+         key, guarded by a content fingerprint, so activity is never
+         recorded twice. If a table does not exist yet the sync
+         degrades honestly: local data keeps working, the admin
+         Database tab shows exactly which table is missing. */
+      var P3_TABLES = ["skill_performance", "learning_plans", "daily_tasks",
+        "ai_conversations", "achievements", "review_schedule"];
+      var p3SyncInFlight = false;
+      var p3SyncTimer = null;
+      function p3Rest(path, opts) {
+        var s = session();
+        opts = opts || {};
+        opts.headers = Object.assign({
+          apikey: SUPABASE_KEY,
+          Authorization: "Bearer " + ((s && s.accessToken) || SUPABASE_KEY)
+        }, opts.headers || {});
+        return p3Fetch(SUPABASE_URL + "/rest/v1/" + path, opts, 12000);
+      }
+      function p3Classify(res, bodyText) {
+        if (res.ok) return "ok";
+        if (res.status === 404 || /PGRST205|42P01|does not exist|Could not find the table/i
+            .test(bodyText || "")) return "missing";
+        if (res.status === 401 || res.status === 403) return "auth";
+        return "error";
+      }
+      function p3Upsert(table, rows, conflict) {
+        if (!rows.length) return Promise.resolve("skipped");
+        var now = new Date().toISOString();
+        var payload = rows.map(function (r) {
+          return Object.assign({}, r, { updated_at: now });
+        });
+        return p3Rest(table + "?on_conflict=" + encodeURIComponent(conflict), {
+          method: "POST",
+          headers: { "Content-Type": "application/json",
+            Prefer: "resolution=merge-duplicates,return=minimal" },
+          body: JSON.stringify(payload)
+        }).then(function (res) {
+          if (res.ok) return "ok";
+          return res.text().then(function (t) { return p3Classify(res, t); });
+        }).catch(function () {
+          return navigator.onLine ? "error" : "offline";
+        });
+      }
+      function p3ProbeTable(table) {
+        if (!session()) return Promise.resolve("guest");
+        if (!navigator.onLine) return Promise.resolve("offline");
+        return p3Rest(table + "?select=user_id&limit=1").then(function (res) {
+          if (res.ok) return "ok";
+          return res.text().then(function (t) { return p3Classify(res, t); });
+        }).catch(function () {
+          return navigator.onLine ? "error" : "offline";
+        });
+      }
+
+      /* ---------- [Learning Engine] today's task rows ---------- */
+      function p3DailyTaskRows(ctx, uid) {
+        var rm = roadmapStore();
+        var ticked = (rm.today && rm.today.date === dayKey(new Date()))
+          ? (rm.today.steps || []) : [];
+        var todayAct = ctx.st.activity.filter(function (a) {
+          return a.day === dayKey(new Date());
+        })[0] || {};
+        var defs;
+        if (!ctx.nextId) {
+          defs = [
+            ["revision", "مراجعة كلماتك وغلطاتك", 10],
+            ["challenge", "تحدي على جزء خلّصته", 8]
+          ];
+        } else {
+          var lesson = ctx.current;
+          defs = [
+            ["vocab", "كلمات الدرس: " + lesson.ar, 8],
+            ["grammar", "قاعدة: " + lesson.grammar.tAr, 10],
+            ["reading", "قراءة نص الدرس", 7],
+            ["listening", "استماع لحوار الدرس", 5],
+            ["speaking", "تكلّم بنفسك", 6],
+            ["writing", "كتابة", 6],
+            ["practice", "تدريب: حل تمارين الدرس", 10],
+            ["revision", "مراجعة: اختبار سريع وملخص", 5]
+          ];
+        }
+        var totalWeight = defs.reduce(function (n, d) { return n + d[2]; }, 0);
+        var mins = defs.map(function (d) {
+          return Math.max(2, Math.round(d[2] / totalWeight * ctx.dailyMin));
+        });
+        var diff = ctx.dailyMin - mins.reduce(function (n, m) { return n + m; }, 0);
+        if (mins.length) mins[0] = Math.max(2, mins[0] + diff);
+        return defs.map(function (d, i) {
+          return {
+            user_id: uid,
+            task_date: dayKey(new Date()),
+            task_key: d[0] + ":" + (ctx.nextId || "review"),
+            title: d[1],
+            kind: d[0],
+            minutes: mins[i],
+            done: ticked.indexOf(d[0]) !== -1 ||
+              (d[0] === "revision" && (todayAct.reviews || 0) > 0)
+          };
+        });
+      }
+
+      /* ---------- [Assessment] skill rows + sync payloads ---------- */
+      function p3Payloads(ctx, uid) {
+        var rm = roadmapStore();
+        var p2 = p2store();
+        var skills = ctx.skills.list.filter(function (x) { return x.v != null; })
+          .map(function (x) {
+            return { user_id: uid, skill: x.id, score: x.v,
+              level: ctx.level, source: "placement+activity" };
+          });
+        var plan = [{
+          user_id: uid,
+          daily_minutes: ctx.dailyMin,
+          study_days: Array.isArray(rm.studyDays) && rm.studyDays.length
+            ? rm.studyDays : [0, 1, 2, 3, 4, 5, 6],
+          current_level: ctx.level,
+          weekly_plan: weeklyPlan(ctx).map(function (d) {
+            return { date: dayKey(d.date), rest: !!d.rest,
+              title: d.titleAr, tasks: d.tasksAr,
+              minutes: d.mins || 0, done: !!d.done };
+          })
+        }];
+        var achievedAt = p2.achievedAt || {};
+        var achievements = badgesOf(ctx).map(function (b) {
+          var key = p3Slug(b.en);
+          if (b.earned && !achievedAt[key]) {
+            achievedAt[key] = new Date().toISOString();
+          }
+          return { user_id: uid, achievement_key: key, title: b.ar,
+            earned: !!b.earned, progress: b.progress,
+            earned_at: b.earned ? achievedAt[key] : null };
+        });
+        if (JSON.stringify(achievedAt) !== JSON.stringify(p2.achievedAt || {})) {
+          var m = p2store(); m.achievedAt = achievedAt; saveP2(m);
+        }
+        var review = [];
+        ctx.st.words.slice(0, 800).forEach(function (w) {
+          if (!w.word) return;
+          var due = new Date(w.dueAt);
+          review.push({ user_id: uid, item_type: "word",
+            item_key: w.word.toLowerCase(),
+            due_at: isNaN(due.getTime()) ? new Date().toISOString()
+              : due.toISOString(),
+            interval_days: Number(w.intervalDays) || 1,
+            ease: Number(w.ease) || 2.5, resolved: false });
+        });
+        /* Mistakes already live in the existing mistakes table; here
+           they join the review schedule so they come back on time,
+           without inserting a second copy of the mistake itself. */
+        ctx.st.mistakes.slice(0, 400).forEach(function (mk) {
+          var created = new Date(mk.createdAt);
+          review.push({ user_id: uid, item_type: "mistake",
+            item_key: p3Hash((mk.topic || "") + "|" + (mk.question || "") +
+              "|" + (mk.chosen || "")),
+            due_at: isNaN(created.getTime()) ? new Date().toISOString()
+              : created.toISOString(),
+            interval_days: 1, ease: 2.5, resolved: !!mk.resolved });
+        });
+        var conversations = [];
+        if (p2.chatSync === true && Array.isArray(p2.chat)) {
+          var changed = false;
+          conversations = p2.chat.slice(-40).map(function (msg, i) {
+            if (!msg.id) {
+              msg.id = "m" + p3Hash(msg.r + "|" + msg.t) + "-" + i;
+              changed = true;
+            }
+            if (!msg.at) { msg.at = new Date().toISOString(); changed = true; }
+            return { user_id: uid, client_msg_id: msg.id,
+              role: msg.r === "me" ? "user" : "assistant",
+              content: String(msg.t || "").slice(0, 1200),
+              level: ctx.level, lesson_id: ctx.currentId,
+              created_at: msg.at };
+          });
+          if (changed) { var m2 = p2store(); m2.chat = p2.chat; saveP2(m2); }
+        }
+        return {
+          skill_performance: { rows: skills, conflict: "user_id,skill" },
+          learning_plans: { rows: plan, conflict: "user_id" },
+          daily_tasks: { rows: p3DailyTaskRows(ctx, uid),
+            conflict: "user_id,task_date,task_key" },
+          ai_conversations: { rows: conversations,
+            conflict: "user_id,client_msg_id" },
+          achievements: { rows: achievements,
+            conflict: "user_id,achievement_key" },
+          review_schedule: { rows: review,
+            conflict: "user_id,item_type,item_key" }
+        };
+      }
+      function p3Sync(force) {
+        var s = session();
+        if (!s || !s.user || !s.user.id) {
+          return Promise.resolve({ guest: true, results: {} });
+        }
+        if (!navigator.onLine) {
+          var mp = p2store(); mp.p3pending = true; saveP2(mp);
+          return Promise.resolve({ offline: true, results: {} });
+        }
+        if (p3SyncInFlight) return Promise.resolve({ busy: true, results: {} });
+        var ctx = tutorContext();
+        var payloads = p3Payloads(ctx, s.user.id);
+        var fingerprint = p3Hash(JSON.stringify(payloads));
+        var p2 = p2store();
+        var last = p2.p3sync || {};
+        if (!force && fingerprint === p2.p3fp) {
+          return Promise.resolve({ skipped: true, results: last.results || {} });
+        }
+        if (!force && last.at && Date.now() - last.at < 10 * 60 * 1000 &&
+            last.results && Object.keys(last.results).some(function (k) {
+              return last.results[k] === "missing";
+            })) {
+          return Promise.resolve({ skipped: true, results: last.results });
+        }
+        p3SyncInFlight = true;
+        var results = {};
+        var chain = Promise.resolve();
+        P3_TABLES.forEach(function (table) {
+          chain = chain.then(function () {
+            return p3Upsert(table, payloads[table].rows,
+              payloads[table].conflict).then(function (status) {
+              results[table] = status;
+            });
+          });
+        });
+        return chain.then(function () {
+          p3SyncInFlight = false;
+          var hasError = Object.keys(results).some(function (k) {
+            return results[k] === "error" || results[k] === "offline" ||
+              results[k] === "auth";
+          });
+          var m = p2store();
+          m.p3sync = { at: Date.now(), results: results };
+          m.p3pending = hasError;
+          if (!hasError && !Object.keys(results).some(function (k) {
+              return results[k] === "missing";
+            })) {
+            m.p3fp = fingerprint;
+          }
+          saveP2(m);
+          return { results: results };
+        });
+      }
+      function p3ScheduleSync(delayMs) {
+        if (p3SyncTimer) clearTimeout(p3SyncTimer);
+        p3SyncTimer = setTimeout(function () { p3Sync(false); },
+          delayMs == null ? 4000 : delayMs);
+      }
+
+      /* ---------- [AI Tutor] secure backend client ----------
+         The endpoint is the owner's own HTTPS backend. The AI API
+         key lives only there (env var AI_API_KEY). The browser sends
+         the message + learner context (never email or password) and
+         the Supabase access token so the backend can verify the
+         student. Any failure falls back to the local engine, and
+         the student is told honestly which engine answered. */
+      function p3AiUsageToday() {
+        var p2 = p2store();
+        var usage = p2.aiUsage || {};
+        return usage.day === dayKey(new Date()) ? (usage.count || 0) : 0;
+      }
+      function p3CountAiUse() {
+        var m = p2store();
+        var usage = m.aiUsage || {};
+        var today = dayKey(new Date());
+        m.aiUsage = { day: today,
+          count: (usage.day === today ? (usage.count || 0) : 0) + 1 };
+        saveP2(m);
+      }
+      function p3CallBackend(text, ctx) {
+        var backend = settings().backendUrl;
+        var s = session();
+        var headers = { "Content-Type": "application/json",
+          "X-Client": "english-platform" };
+        if (s && s.accessToken) {
+          headers.Authorization = "Bearer " + s.accessToken;
+        }
+        var history = (Array.isArray(p2store().chat) ? p2store().chat : [])
+          .slice(-10).map(function (msg) {
+            return { role: msg.r === "me" ? "user" : "assistant",
+              content: String(msg.t || "").slice(0, 800) };
+          });
+        return p3Fetch(backend, {
+          method: "POST",
+          headers: headers,
+          body: JSON.stringify({
+            message: text,
+            history: history,
+            context: {
+              level: ctx.level,
+              lessonId: ctx.currentId,
+              lessonTitle: ctx.current ? ctx.current.en : "",
+              learnedWords: ctx.learnedWords.slice(0, 200),
+              studiedGrammar: ctx.studiedGrammar,
+              repeatedMistakes: ctx.mistakes.slice(0, 10).map(function (g) {
+                return { topic: g.m.topic, repeats: g.repeats };
+              }),
+              weakSkill: ctx.skills.weak ? ctx.skills.weak.id : null,
+              prefLang: ctx.prefLang,
+              trainingMode: ctx.training
+            }
+          })
+        }, Math.max(5, settings().aiTimeoutSec || 20) * 1000)
+          .then(function (res) {
+            if (res.status === 429) return { error: "rate" };
+            if (!res.ok) return { error: "http" };
+            return res.json().then(function (data) {
+              return data && data.reply
+                ? { reply: String(data.reply) } : { error: "shape" };
+            }).catch(function () { return { error: "shape" }; });
+          })
+          .catch(function (e) {
+            return { error: e && e.name === "AbortError" ? "timeout" : "network" };
+          });
+      }
+
+      /* ---------- [Components] code block, status rows, banner ---------- */
+      function p3CodeBlock(title, code, downloadName) {
+        var wrap = h("div", "p3-code-wrap");
+        var head = h("div", "p3-code-head");
+        head.appendChild(h("b", null, title));
+        var copyBtn = h("button", "p2-btn soft p3-copy",
+          L("انسخ", "Copy"));
+        copyBtn.type = "button";
+        copyBtn.onclick = function () { p3Copy(code, copyBtn); };
+        head.appendChild(copyBtn);
+        if (downloadName) {
+          var dlBtn = h("button", "p2-btn ghost p3-copy",
+            L("نزّل ملف", "Download"));
+          dlBtn.type = "button";
+          dlBtn.onclick = function () {
+            var blob = new Blob([code], { type: "text/plain;charset=utf-8" });
+            var a = document.createElement("a");
+            a.download = downloadName;
+            a.href = URL.createObjectURL(blob);
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+          };
+          head.appendChild(dlBtn);
+        }
+        var pre = h("pre", "p3-code");
+        pre.dir = "ltr";
+        pre.textContent = code;
+        wrap.appendChild(head);
+        wrap.appendChild(pre);
+        return wrap;
+      }
+      function p3StatusRows(results) {
+        return P3_TABLES.map(function (table) {
+          var status = results[table] || "unknown";
+          return '<div class="p3-status"><code dir="ltr">' + table +
+            '</code><span class="p2-tag ' +
+            (status === "ok" ? "ok" : "warn") + '">' +
+            esc(p3StatusLabel(status)) + "</span></div>";
+        }).join("");
+      }
+      var p3Banner = null;
+      function p3ShowOfflineBanner(show) {
+        if (!p3Banner) {
+          p3Banner = h("div", "p3-banner");
+          p3Banner.setAttribute("role", "status");
+          var close = h("button", "p3-banner-close", "×");
+          close.type = "button";
+          close.setAttribute("aria-label",
+            L("اقفل تنبيه انقطاع النت", "Dismiss offline notice"));
+          close.onclick = function () {
+            p3Banner.hidden = true;
+            document.documentElement.classList.remove("p3-offline");
+          };
+          var text = h("span", null, L(
+            "مفيش نت دلوقتي. دروسك وتقدمك محفوظين على الجهاز، والمزامنة والمدرس المباشر هيرجعوا لوحدهم لما النت يرجع.",
+            "No internet right now. Your lessons and progress are saved on this device; sync and the live tutor return automatically when you are back online."));
+          p3Banner.appendChild(close);
+          p3Banner.appendChild(text);
+          document.body.appendChild(p3Banner);
+        }
+        p3Banner.hidden = !show;
+        document.documentElement.classList.toggle("p3-offline", !!show);
+      }
+
+      /* ---------- [Pages] admin: Tutor backend setup ---------- */
+      function p3BackendExampleCode() {
+        return [
+          "// English Platform — AI Tutor backend (serverless, edge runtime)",
+          "// Deploy on Vercel / Cloudflare Workers / Supabase Edge Functions.",
+          "// Secrets live ONLY here, as environment variables:",
+          "//   AI_API_KEY        (required) your AI provider key",
+          "//   AI_MODEL          (optional) default: gpt-4o-mini",
+          "//   AI_PROVIDER_URL   (optional) OpenAI-compatible chat endpoint",
+          "//   ALLOWED_ORIGIN    (required) your site origin, e.g. https://your-site.example",
+          "//   SUPABASE_URL      (optional) to verify the student token",
+          "//   SUPABASE_PUBLISHABLE_KEY (optional, publishable only — never the secret service key here)",
+          "",
+          "const hits = new Map(); // per-IP rate limit (use KV/Upstash in production)",
+          "",
+          "function cors(origin) {",
+          "  return {",
+          "    'Access-Control-Allow-Origin': origin,",
+          "    'Access-Control-Allow-Methods': 'POST, OPTIONS',",
+          "    'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Client',",
+          "    'Content-Type': 'application/json'",
+          "  };",
+          "}",
+          "function json(body, status, origin) {",
+          "  return new Response(JSON.stringify(body),",
+          "    { status: status || 200, headers: cors(origin) });",
+          "}",
+          "",
+          "export default {",
+          "  async fetch(req, env) {",
+          "    const origin = env.ALLOWED_ORIGIN || '';",
+          "    if (req.method === 'OPTIONS') return new Response(null, { headers: cors(origin) });",
+          "    if (req.method !== 'POST') return json({ error: 'method' }, 405, origin);",
+          "    if (!env.AI_API_KEY) return json({ error: 'not_configured' }, 500, origin);",
+          "",
+          "    // Rate limit: 30 requests / 10 minutes / IP (tune to your budget)",
+          "    const ip = req.headers.get('cf-connecting-ip') ||",
+          "      (req.headers.get('x-forwarded-for') || 'unknown').split(',')[0];",
+          "    const now = Date.now();",
+          "    const recent = (hits.get(ip) || []).filter(t => now - t < 600000);",
+          "    if (recent.length >= 30) return json({ error: 'rate_limited' }, 429, origin);",
+          "    recent.push(now); hits.set(ip, recent);",
+          "",
+          "    // Optional but recommended: verify the Supabase student token",
+          "    if (env.SUPABASE_URL && env.SUPABASE_PUBLISHABLE_KEY) {",
+          "      const auth = req.headers.get('Authorization') || '';",
+          "      const check = await fetch(env.SUPABASE_URL + '/auth/v1/user', {",
+          "        headers: { apikey: env.SUPABASE_PUBLISHABLE_KEY, Authorization: auth }",
+          "      });",
+          "      if (!check.ok) return json({ error: 'unauthorized' }, 401, origin);",
+          "    }",
+          "",
+          "    let body;",
+          "    try { body = await req.json(); } catch { return json({ error: 'bad_json' }, 400, origin); }",
+          "    const message = String(body.message || '').slice(0, 2000);",
+          "    if (!message) return json({ error: 'empty_message' }, 400, origin);",
+          "    const ctx = body.context || {};",
+          "    const level = ['A1','A2','B1','B2','C1','C2'].includes(ctx.level) ? ctx.level : 'A1';",
+          "",
+          "    const system = 'You are a kind English tutor for an Arabic-speaking student ' +",
+          "      'at CEFR level ' + level + '. Explain in ' +",
+          "      (ctx.prefLang === 'en' ? 'simple English' : 'simple Egyptian Arabic') +",
+          "      ', keep English examples at level ' + level + ', correct mistakes with a short ' +",
+          "      'reason, give a hint before the answer in training mode, and never claim to ' +",
+          "      'assess pronunciation. Current lesson: ' + (ctx.lessonTitle || '-') +",
+          "      '. Weak skill: ' + (ctx.weakSkill || '-') + '.';",
+          "    const history = Array.isArray(body.history) ? body.history.slice(-10) : [];",
+          "",
+          "    const ai = await fetch(env.AI_PROVIDER_URL ||",
+          "      'https://api.openai.com/v1/chat/completions', {",
+          "      method: 'POST',",
+          "      headers: { 'Content-Type': 'application/json',",
+          "        Authorization: 'Bearer ' + env.AI_API_KEY },",
+          "      body: JSON.stringify({",
+          "        model: env.AI_MODEL || 'gpt-4o-mini',",
+          "        max_tokens: 600,",
+          "        messages: [{ role: 'system', content: system }]",
+          "          .concat(history.map(m => ({",
+          "            role: m.role === 'user' ? 'user' : 'assistant',",
+          "            content: String(m.content || '').slice(0, 800) })))",
+          "          .concat([{ role: 'user', content: message }])",
+          "      })",
+          "    });",
+          "    if (!ai.ok) return json({ error: 'ai_provider' }, 502, origin);",
+          "    const data = await ai.json();",
+          "    const reply = data.choices && data.choices[0] &&",
+          "      data.choices[0].message && data.choices[0].message.content;",
+          "    if (!reply) return json({ error: 'empty_reply' }, 502, origin);",
+          "    return json({ reply: reply }, 200, origin);",
+          "  }",
+          "};"
+        ].join("\n");
+      }
+      function renderAdminBackend(body) {
+        var s = settings();
+        var p2 = p2store();
+        var test = p2.backendTest || null;
+        body.innerHTML =
+          '<section class="p2-card"><h3>' +
+          L("باك إند المدرس الذكي الآمن", "Secure AI Tutor backend") + "</h3>" +
+          '<p class="p2-sub">' + L(
+            "المدرس بيشتغل دلوقتي من محرك المنصة المحلي. عشان توصله بنموذج AI حي، اعمل باك إند صغير (serverless) يحط مفتاح AI عنده هو، وحط رابط الـendpoint هنا. المفتاح عمره ما يتحط في الموقع أو المتصفح أبدًا.",
+            "The tutor currently runs on the platform's local engine. To connect a live AI model, deploy a small serverless backend that holds the AI key, then paste its endpoint URL here. The key never goes in the site or the browser, ever.") +
+          "</p>" +
+          '<p class="p2-note">' + (s.backendUrl
+            ? L("الحالة: موصول بـ ", "Status: connected to ") +
+              '<code dir="ltr">' + esc(s.backendUrl) + "</code>" +
+              (test ? " · " + L("آخر اختبار: ", "Last test: ") +
+                (test.ok ? L("نجح ✓", "passed ✓") : L("فشل", "failed")) +
+                " (" + esc(new Date(test.at).toLocaleString()) + ")" : "")
+            : L("الحالة: مش موصول لسه — المدرس شغال بالمحرك المحلي وبيقول كده للطالب بصراحة.",
+                "Status: not connected yet — the tutor runs on the local engine and tells the student so honestly.")) +
+          "</p>" +
+          '<label class="p2-label" for="p3-backend-url">Backend endpoint URL (HTTPS)</label>' +
+          '<input class="p2-input" id="p3-backend-url" dir="ltr" ' +
+          'placeholder="https://your-backend.example/tutor" value="' +
+          esc(s.backendUrl) + '">' +
+          '<div class="p2-grid2"><div>' +
+          '<label class="p2-label" for="p3-ai-limit">' +
+          L("حد رسايل AI لكل طالب في اليوم", "AI messages per student per day") +
+          '</label><input class="p2-input" id="p3-ai-limit" type="number" ' +
+          'aria-label="' + L("حد رسايل AI لكل طالب في اليوم",
+            "AI messages per student per day") + '" ' +
+          'min="1" max="500" value="' + s.aiDailyLimit + '"></div><div>' +
+          '<label class="p2-label" for="p3-ai-timeout">' +
+          L("مهلة الرد (ثواني)", "Reply timeout (seconds)") +
+          '</label><input class="p2-input" id="p3-ai-timeout" type="number" ' +
+          'aria-label="' + L("مهلة الرد بالثواني", "Reply timeout in seconds") +
+          '" ' +
+          'min="5" max="60" value="' + s.aiTimeoutSec + '"></div></div>' +
+          '<div class="p2-row"><button type="button" class="p2-btn" id="p3-backend-save">' +
+          L("احفظ", "Save") + '</button>' +
+          '<button type="button" class="p2-btn soft" id="p3-backend-test">' +
+          L("اختبر الاتصال", "Test connection") + "</button></div>" +
+          '<p class="p2-note" id="p3-backend-msg" hidden></p></section>' +
+          '<section class="p2-card"><h3>' +
+          L("خطوات الربط", "Setup steps") + "</h3>" +
+          '<ol class="p3-steps">' +
+          "<li>" + L("انسخ كود الباك إند اللي تحت وانشره على Vercel أو Cloudflare Workers أو Supabase Edge Functions.",
+            "Copy the backend code below and deploy it on Vercel, Cloudflare Workers, or Supabase Edge Functions.") + "</li>" +
+          "<li>" + L("في إعدادات الاستضافة، ضيف متغيرات البيئة: <bdi dir=\"ltr\">AI_API_KEY</bdi> (المفتاح السري، هناك بس)، <bdi dir=\"ltr\">ALLOWED_ORIGIN</bdi> (رابط موقعك)، واختياريًا <bdi dir=\"ltr\">AI_MODEL</bdi> و<bdi dir=\"ltr\">AI_PROVIDER_URL</bdi> و<bdi dir=\"ltr\">SUPABASE_URL</bdi> و<bdi dir=\"ltr\">SUPABASE_PUBLISHABLE_KEY</bdi> للتحقق من الطالب.",
+            "In the host settings add env vars: AI_API_KEY (the secret key, only there), ALLOWED_ORIGIN (your site origin), optionally AI_MODEL, AI_PROVIDER_URL, SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY to verify students.") + "</li>" +
+          "<li>" + L("خد رابط الـendpoint المنشور (HTTPS) وحطه فوق واحفظ، وبعدين دوس «اختبر الاتصال».",
+            "Paste the deployed HTTPS endpoint URL above, save, then tap Test connection.") + "</li>" +
+          "<li>" + L("من اللحظة دي المدرس هيبعت الرسالة وسياق الطالب للباك إند، ولو الاتصال فشل أو الحد اليومي خلص، بيرجع للمحرك المحلي وبيقول للطالب.",
+            "From then on the tutor sends the message and learner context to the backend; if it fails or the daily limit is reached, it falls back to the local engine and tells the student.") + "</li>" +
+          "</ol>" +
+          '<h3 style="margin-top:18px">' + L("عقد الـendpoint", "Endpoint contract") + "</h3>" +
+          '<div id="p3-contract"></div>' +
+          '<h3 style="margin-top:18px">' + L("حدود الاستخدام والخصوصية", "Rate limits & privacy") + "</h3>" +
+          '<ul class="p3-steps">' +
+          "<li>" + L("حد يومي لكل طالب من الإعداد فوق (الافتراضي 60 رسالة)، وحد على السيرفر لكل IP في الكود النموذجي (30 طلب/10 دقايق) — عدّله حسب ميزانيتك، والرد عند التجاوز 429.",
+            "Per-student daily limit above (default 60), plus a per-IP server limit in the sample code (30 requests/10 min) — tune to your budget; over-limit returns 429.") + "</li>" +
+          "<li>" + L("اللي بيتبعت للباك إند: رسالة الطالب وآخر 10 رسايل وسياق تعليمي (مستوى، درس، كلمات اتعلمها، غلطات متكررة، مهارة ضعيفة). مفيش إيميل ولا كلمة سر أبدًا، وتوكن تسجيل الدخول بيتبعت عشان الباك إند يتحقق من الطالب بس.",
+            "Sent to the backend: the student's message, last 10 messages, and learning context (level, lesson, learned words, repeated mistakes, weak skill). Never email or password; the sign-in token is sent only so the backend can verify the student.") + "</li>" +
+          "<li>" + L("محادثات المدرس بتتحفظ على جهاز الطالب بس، إلا لو فعّل بنفسه «حفظ المحادثة في حسابي» من شاشة المدرس. الاحتفاظ المقترح على السيرفر: 30 يوم وبعدين حذف، والطالب يقدر يمسح محادثاته المحفوظة من تبويب قاعدة البيانات.",
+            "Tutor chats stay on the student's device unless they turn on “Save chat to my account” in the tutor screen. Suggested server retention: 30 days, then delete; students can erase saved chats from the Database tab.") + "</li>" +
+          "<li>" + L("راجع سياسة الاحتفاظ عند مزود الـAI اللي هتختاره قبل ما تفتح الخدمة للطلاب.",
+            "Check your AI provider's data-retention policy before opening the service to students.") + "</li>" +
+          "</ul>" +
+          '<h3 style="margin-top:18px">' + L("كود باك إند جاهز", "Ready backend code") + "</h3>" +
+          '<div id="p3-backend-code"></div></section>';
+        body.querySelector("#p3-contract").appendChild(p3CodeBlock(
+          "POST /tutor",
+          [
+            "Request (JSON):",
+            "{",
+            '  "message": "اشرح لي قاعدة درسي",',
+            '  "history": [{ "role": "user", "content": "..." }],',
+            '  "context": {',
+            '    "level": "A2", "lessonId": "a2-l3", "lessonTitle": "...",',
+            '    "learnedWords": ["..."], "studiedGrammar": ["..."],',
+            '    "repeatedMistakes": [{ "topic": "...", "repeats": 2 }],',
+            '    "weakSkill": "listening", "prefLang": "ar", "trainingMode": true',
+            "  }",
+            "}",
+            "Headers: Content-Type: application/json",
+            "         Authorization: Bearer <Supabase access token> (when signed in)",
+            "",
+            'Response 200: { "reply": "..." }',
+            'Errors: 400 bad request · 401 unauthorized · 429 rate limited · 5xx provider',
+            "Env vars (server only): AI_API_KEY (required), ALLOWED_ORIGIN (required),",
+            "  AI_MODEL, AI_PROVIDER_URL, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY (optional)"
+          ].join("\n")));
+        body.querySelector("#p3-backend-code").appendChild(p3CodeBlock(
+          "tutor-backend.js", p3BackendExampleCode(), "tutor-backend.js"));
+        function msg(text) {
+          var el = body.querySelector("#p3-backend-msg");
+          el.hidden = false; el.textContent = text;
+        }
+        body.querySelector("#p3-backend-save").onclick = function () {
+          var url = body.querySelector("#p3-backend-url").value.trim();
+          if (url && !/^https:\/\//.test(url)) {
+            msg(L("الرابط اترفض: لازم يكون HTTPS. مفيش مفاتيح سرية في الرابط أو المتصفح أبدًا.",
+              "Rejected: the URL must be HTTPS. No secret keys in the URL or browser, ever."));
+            return;
+          }
+          if (/[?&](api[_-]?key|key|token|secret)=/i.test(url)) {
+            msg(L("الرابط شكله فيه مفتاح سري — شيله. المفتاح بيتحط في متغيرات بيئة الباك إند بس (AI_API_KEY).",
+              "That URL looks like it contains a secret key — remove it. The key belongs only in backend env vars (AI_API_KEY)."));
+            return;
+          }
+          var next = settings();
+          next.backendUrl = url;
+          var limit = Number(body.querySelector("#p3-ai-limit").value);
+          next.aiDailyLimit = Math.min(500, Math.max(1,
+            isNaN(limit) ? 60 : limit));
+          var timeout = Number(body.querySelector("#p3-ai-timeout").value);
+          next.aiTimeoutSec = Math.min(60, Math.max(5,
+            isNaN(timeout) ? 20 : timeout));
+          saveSettings(next);
+          msg(url
+            ? L("اتحفظ. دوس «اختبر الاتصال» عشان تتأكد قبل ما الطلاب يستخدموه.",
+                "Saved. Tap Test connection to verify before students use it.")
+            : L("اتشال الرابط. المدرس شغال بالمحرك المحلي.",
+                "Endpoint removed. The tutor runs on the local engine."));
+          renderAdminBackend(body);
+        };
+        body.querySelector("#p3-backend-test").onclick = function () {
+          var url = body.querySelector("#p3-backend-url").value.trim() ||
+            settings().backendUrl;
+          if (!url || !/^https:\/\//.test(url)) {
+            msg(L("حط رابط HTTPS واحفظه الأول، وبعدين اختبر.",
+              "Add an HTTPS URL and save first, then test."));
+            return;
+          }
+          if (!navigator.onLine) {
+            msg(L("مفيش نت دلوقتي — الاختبار محتاج اتصال.",
+              "No internet right now — the test needs a connection."));
+            return;
+          }
+          msg(L("بختبر الاتصال…", "Testing connection…"));
+          var next = settings();
+          next.backendUrl = url;
+          saveSettings(next);
+          p3CountAiUse();
+          p3CallBackend("ping", tutorContext()).then(function (res) {
+            var m = p2store();
+            m.backendTest = { at: Date.now(), ok: !!res.reply };
+            saveP2(m);
+            msg(res.reply
+              ? L("الاتصال نجح ✓ الباك إند رد: ", "Connection works ✓ Backend replied: ") +
+                res.reply.slice(0, 160)
+              : L("الاتصال فشل (" + res.error + "). اتأكد إن الباك إند منشور ومتغير AI_API_KEY مضبوط وALLOWED_ORIGIN هو رابط موقعك. المدرس هيكمل بالمحرك المحلي لحد ما يتصلح.",
+                  "Connection failed (" + res.error + "). Check the backend is deployed, AI_API_KEY is set, and ALLOWED_ORIGIN matches your site. The tutor keeps using the local engine until fixed."));
+          });
+        };
+      }
+
+      /* ---------- [Pages] admin: database migration + sync ---------- */
+      function p3MigrationSql() {
+        var lines = [
+          "-- English Learning Platform — Phase 3 migration (additive, safe to re-run)",
+          "-- Run once in Supabase Dashboard > SQL Editor.",
+          "-- Existing 8 tables (profiles, lesson_progress, quiz_results, saved_words,",
+          "-- mistakes, activity, writing_drafts, challenge_scores) are NOT touched.",
+          "-- Every new table uses Row Level Security: each student sees only own rows.",
+          "-- ai_conversations privacy: rows are written only when the student turns on",
+          "-- \"Save chat to my account\" in the tutor. Suggested retention: delete after",
+          "-- 30 days (see the cleanup statement at the bottom, run it on a schedule).",
+          ""
+        ];
+        function table(name, columns, unique) {
+          lines.push("create table if not exists public." + name + " (");
+          columns.forEach(function (c, i) {
+            lines.push("  " + c + (i < columns.length - 1 || unique ? "," : ""));
+          });
+          if (unique) lines.push("  unique (" + unique + ")");
+          lines.push(");");
+          lines.push("alter table public." + name + " enable row level security;");
+          ["select", "insert", "update", "delete"].forEach(function (op) {
+            var check = op === "insert"
+              ? "with check (auth.uid() = user_id)"
+              : op === "update"
+                ? "using (auth.uid() = user_id) with check (auth.uid() = user_id)"
+                : "using (auth.uid() = user_id)";
+            lines.push("drop policy if exists \"" + name + " own " + op +
+              "\" on public." + name + ";");
+            lines.push("create policy \"" + name + " own " + op +
+              "\" on public." + name + " for " + op + " to authenticated " +
+              check + ";");
+          });
+          lines.push("");
+        }
+        table("skill_performance", [
+          "user_id uuid not null references auth.users(id) on delete cascade",
+          "skill text not null check (skill in ('grammar','vocabulary','reading','listening','speaking','writing'))",
+          "score numeric not null check (score >= 0 and score <= 100)",
+          "level text",
+          "source text not null default 'placement+activity'",
+          "updated_at timestamptz not null default now()",
+          "primary key (user_id, skill)"
+        ]);
+        table("learning_plans", [
+          "user_id uuid primary key references auth.users(id) on delete cascade",
+          "daily_minutes int not null default 30 check (daily_minutes between 5 and 480)",
+          "study_days int[] not null default '{0,1,2,3,4,5,6}'",
+          "current_level text",
+          "weekly_plan jsonb not null default '[]'::jsonb",
+          "updated_at timestamptz not null default now()"
+        ]);
+        table("daily_tasks", [
+          "id uuid primary key default gen_random_uuid()",
+          "user_id uuid not null references auth.users(id) on delete cascade",
+          "task_date date not null",
+          "task_key text not null",
+          "title text not null default ''",
+          "kind text not null default ''",
+          "minutes int not null default 0",
+          "done boolean not null default false",
+          "updated_at timestamptz not null default now()"
+        ], "user_id, task_date, task_key");
+        table("ai_conversations", [
+          "id uuid primary key default gen_random_uuid()",
+          "user_id uuid not null references auth.users(id) on delete cascade",
+          "client_msg_id text not null",
+          "role text not null check (role in ('user','assistant'))",
+          "content text not null check (char_length(content) <= 1200)",
+          "level text",
+          "lesson_id text",
+          "created_at timestamptz not null default now()",
+          "updated_at timestamptz not null default now()"
+        ], "user_id, client_msg_id");
+        table("achievements", [
+          "user_id uuid not null references auth.users(id) on delete cascade",
+          "achievement_key text not null",
+          "title text not null default ''",
+          "earned boolean not null default false",
+          "progress text not null default ''",
+          "earned_at timestamptz",
+          "updated_at timestamptz not null default now()",
+          "primary key (user_id, achievement_key)"
+        ]);
+        table("review_schedule", [
+          "id uuid primary key default gen_random_uuid()",
+          "user_id uuid not null references auth.users(id) on delete cascade",
+          "item_type text not null check (item_type in ('word','mistake'))",
+          "item_key text not null",
+          "due_at timestamptz not null default now()",
+          "interval_days numeric not null default 1",
+          "ease numeric not null default 2.5",
+          "resolved boolean not null default false",
+          "updated_at timestamptz not null default now()"
+        ], "user_id, item_type, item_key");
+        lines.push(
+          "create index if not exists daily_tasks_user_date_idx",
+          "  on public.daily_tasks (user_id, task_date);",
+          "create index if not exists review_schedule_user_due_idx",
+          "  on public.review_schedule (user_id, due_at) where not resolved;",
+          "create index if not exists ai_conversations_user_created_idx",
+          "  on public.ai_conversations (user_id, created_at);",
+          "",
+          "-- Optional retention cleanup (schedule monthly, e.g. pg_cron):",
+          "-- delete from public.ai_conversations",
+          "-- where created_at < now() - interval '30 days';"
+        );
+        return lines.join("\n");
+      }
+      function renderAdminDatabase(body) {
+        var p2 = p2store();
+        var last = p2.p3sync || {};
+        body.innerHTML =
+          '<section class="p2-card"><h3>' +
+          L("قاعدة البيانات: الجداول الجديدة", "Database: new tables") + "</h3>" +
+          '<p class="p2-sub">' + L(
+            "6 جداول جديدة للمهارات والخطط والمهام اليومية ومحادثات المدرس والإنجازات وجدول المراجعة، كلها بصلاحيات RLS: كل طالب يشوف صفه بس. الجداول الـ8 الحالية ومزامنتها مش بتتلمس. لو الجداول مش موجودة لسه، المنصة بتكمل عادي على الجهاز وبتقولك هنا بالظبط إيه ناقص.",
+            "Six new tables for skills, plans, daily tasks, tutor chats, achievements and the review schedule, all with RLS own-rows policies. The existing 8 tables and their sync are untouched. If the tables do not exist yet, the platform keeps working on-device and tells you exactly what is missing here.") +
+          "</p>" +
+          '<div id="p3-db-status">' +
+          (last.results
+            ? p3StatusRows(last.results) +
+              '<p class="p2-note">' + L("آخر مزامنة: ", "Last sync: ") +
+              esc(new Date(last.at).toLocaleString()) + "</p>"
+            : '<p class="p2-note">' + L(
+                "لسه مفيش مزامنة للجداول الجديدة. دوس «افحص وزامن دلوقتي».",
+                "No sync for the new tables yet. Tap Check & sync now.") +
+              "</p>") +
+          "</div>" +
+          '<div class="p2-row"><button type="button" class="p2-btn" id="p3-db-sync">' +
+          L("افحص وزامن دلوقتي", "Check & sync now") + "</button>" +
+          '<button type="button" class="p2-btn danger" id="p3-db-wipe-chat">' +
+          L("امسح محادثاتي المحفوظة", "Erase my saved chats") + "</button></div>" +
+          '<p class="p2-note" id="p3-db-msg" hidden></p></section>' +
+          '<section class="p2-card"><h3>' +
+          L("تشغيل الـSQL مرة واحدة", "Run the SQL once") + "</h3>" +
+          '<ol class="p3-steps">' +
+          "<li>" + L("افتح Supabase Dashboard ثم SQL Editor.",
+            "Open Supabase Dashboard, then SQL Editor.") + "</li>" +
+          "<li>" + L("انسخ الـSQL اللي تحت والصقه وشغّله. آمن يتشغل أكتر من مرة، ومش بيعدل أي جدول موجود.",
+            "Copy the SQL below, paste and run it. Safe to re-run; it alters no existing table.") + "</li>" +
+          "<li>" + L("ارجع هنا ودوس «افحص وزامن دلوقتي» — المفروض الـ6 جداول يبقوا «جاهز وبيتزامن».",
+            "Come back and tap Check & sync now — all six tables should read Ready and syncing.") + "</li>" +
+          "</ol>" +
+          '<p class="p2-sub">' + L(
+            "خصوصية المحادثات: جدول ai_conversations مش بيتكتب فيه حاجة إلا لو الطالب فعّل بنفسه «حفظ المحادثة في حسابي» من شاشة المدرس، ويقدر يمسحها كلها بالزرار اللي فوق. الاحتفاظ المقترح 30 يوم (جملة الحذف في آخر الـSQL).",
+            "Chat privacy: ai_conversations stays empty unless the student turns on “Save chat to my account” in the tutor screen, and they can erase everything with the button above. Suggested retention is 30 days (cleanup statement at the end of the SQL).") +
+          '</p><div id="p3-sql"></div></section>';
+        body.querySelector("#p3-sql").appendChild(p3CodeBlock(
+          "phase3-migration.sql", p3MigrationSql(), "phase3-migration.sql"));
+        function msg(text) {
+          var el = body.querySelector("#p3-db-msg");
+          el.hidden = false; el.textContent = text;
+        }
+        body.querySelector("#p3-db-sync").onclick = function () {
+          if (!session()) {
+            msg(L("سجّل دخول بحسابك الأول — المزامنة بتتكتب في صفوف حسابك بس (RLS).",
+              "Sign in first — sync writes only into your own rows (RLS)."));
+            return;
+          }
+          if (!navigator.onLine) {
+            msg(L("مفيش نت دلوقتي. المزامنة هتتم لوحدها لما النت يرجع.",
+              "No internet right now. Sync will run automatically when you are back online."));
+            return;
+          }
+          msg(L("بفحص وبزامن…", "Checking and syncing…"));
+          p3Sync(true).then(function (res) {
+            var target = body.querySelector("#p3-db-status");
+            if (target) target.innerHTML = p3StatusRows(res.results || {});
+            var missing = P3_TABLES.filter(function (t) {
+              return res.results && res.results[t] === "missing";
+            });
+            msg(missing.length
+              ? L("في جداول مش موجودة لسه (" + missing.join(", ") +
+                  "). شغّل الـSQL اللي تحت في Supabase وبعدين زامن تاني. بياناتك على الجهاز سليمة ومفيش حاجة ضاعت.",
+                  "Some tables do not exist yet (" + missing.join(", ") +
+                  "). Run the SQL below in Supabase, then sync again. Your on-device data is safe; nothing was lost.")
+              : L("تمام ✓ المهارات والخطة والمهام والإنجازات وجدول المراجعة اتزامنوا من غير تكرار.",
+                  "Done ✓ Skills, plan, tasks, achievements and review schedule synced with no duplicates."));
+          });
+        };
+        body.querySelector("#p3-db-wipe-chat").onclick = function () {
+          var s = session();
+          if (!s) {
+            msg(L("سجّل دخول الأول عشان تمسح محادثات حسابك.",
+              "Sign in first to erase your account chats."));
+            return;
+          }
+          if (!navigator.onLine) {
+            msg(L("مفيش نت دلوقتي — جرّب لما يرجع.",
+              "No internet right now — try when back online."));
+            return;
+          }
+          p3Rest("ai_conversations?user_id=eq." +
+            encodeURIComponent(s.user.id), { method: "DELETE" })
+            .then(function (res) {
+              if (res.ok) {
+                var m = p2store(); m.chatSync = false; saveP2(m);
+                msg(L("اتمسحت محادثاتك المحفوظة من قاعدة البيانات، واتقفل حفظ المحادثة في الحساب.",
+                  "Your saved chats were erased from the database, and chat saving is now off."));
+              } else {
+                msg(L("مش قادر أمسح دلوقتي (الجدول ممكن يكون مش موجود لسه أصلًا، فمفيش حاجة محفوظة).",
+                  "Cannot erase right now (the table may not exist yet, meaning nothing is saved)."));
+              }
+            })
+            .catch(function () {
+              msg(L("مش قادر أوصل لقاعدة البيانات دلوقتي. جرّب تاني لما النت يستقر.",
+                "Cannot reach the database right now. Try again when the connection is stable."));
+            });
+        };
+      }
+
+      /* ---------- [Services] offline + deferred sync wiring ---------- */
+      function p3Start() {
+        p3ShowOfflineBanner(!navigator.onLine);
+        window.addEventListener("offline", function () {
+          p3ShowOfflineBanner(true);
+          var m = p2store(); m.p3pending = true; saveP2(m);
+        });
+        window.addEventListener("online", function () {
+          p3ShowOfflineBanner(false);
+          p3ScheduleSync(800);
+        });
+        document.addEventListener("visibilitychange", function () {
+          if (!document.hidden) p3ScheduleSync(1500);
+        });
+        window.addEventListener("storage", function (e) {
+          if (e.key === "english-a1-b2-learner-state-v1" ||
+              e.key === "english-roadmap-v1") p3ScheduleSync(1500);
+        });
+        /* Deferred first sync: never compete with first paint. */
+        if (window.requestIdleCallback) {
+          requestIdleCallback(function () { p3Sync(false); },
+            { timeout: 6000 });
+        } else {
+          setTimeout(function () { p3Sync(false); }, 3000);
+        }
+        /* Fingerprint check catches plan/lesson changes made in this
+           tab (localStorage writes fire no event here). The guard in
+           p3Sync makes unchanged data a no-op, so nothing duplicates. */
+        setInterval(function () {
+          if (!document.hidden) p3Sync(false);
+        }, 45000);
+      }
+
+      /* ---------- [Components] page shell + navigation ---------- */
       var page = null, navBtn = null, prevActiveBtn = null, currentView = null;
       function ensurePage() {
         if (page) return page;
@@ -12015,7 +13063,7 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
         return b ? b.textContent : "";
       }
       function enhanceMore(main) {
-        var sig = lang() + "|" + (isAdmin().owner ? "owner" : isAdmin().local ? "local" : "locked");
+        var sig = lang() + "|" + (isAdmin().local ? "local" : "locked");
         var card = document.getElementById("p2-more");
         if (!card) {
           card = document.createElement("section");
@@ -12189,8 +13237,725 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
       var observer = new MutationObserver(schedule);
       function init() {
         ensurePage();
+        try { p3Start(); } catch (e) { /* never break the app */ }
         schedule();
         observer.observe(document.body, { childList: true, subtree: true });
+        setInterval(schedule, 1800);
+      }
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", init);
+      } else init();
+    })();
+    </script>
+    <style id="db-layer">
+      /* ===== Dashboard home: calm, one screen, real data =====
+         Light: white cards, calm violet, very light shadows.
+         Dark: keeps the cosmic theme (translucent violet cards). */
+      body.db-on #tp-home { display: none !important; }
+      .db-wrap { display: grid; gap: 14px; margin-bottom: 14px;
+        font-family: var(--font); color: var(--text); }
+      .db-head { display: flex; align-items: center; gap: 10px; }
+      .db-brand { display: flex; align-items: center; gap: 10px;
+        flex: 1 1 auto; min-width: 0; }
+      .db-logo { width: 44px; height: 44px; flex: 0 0 44px;
+        border-radius: 14px; display: flex; align-items: center;
+        justify-content: center; background: #7c3aed; color: #fff; }
+      .db-logo svg { width: 24px; height: 24px; }
+      .db-brand b { display: block; font-size: 1.05rem; line-height: 1.3; }
+      .db-brand span { display: block; color: var(--dim);
+        font-size: .82rem; line-height: 1.4; }
+      .db-icon-btn { position: relative; min-width: 44px; min-height: 44px;
+        padding: 8px 12px; border-radius: 14px; cursor: pointer;
+        border: 1px solid var(--border); background: var(--surface);
+        color: var(--text); font-weight: 800; font-family: inherit;
+        display: inline-flex; align-items: center; justify-content: center; }
+      .db-icon-btn svg { width: 20px; height: 20px; }
+      .db-badge { position: absolute; top: -6px; inset-inline-end: -6px;
+        min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px;
+        background: #dc2626; color: #fff; font-size: .72rem; font-weight: 900;
+        display: flex; align-items: center; justify-content: center; }
+      .db-welcome h1 { font-size: clamp(1.35rem, 5.5vw, 1.8rem);
+        font-weight: 900; margin: 2px 0 4px; line-height: 1.4; }
+      .db-welcome p { margin: 0; color: var(--dim); line-height: 1.7; }
+      .db-card { border: 1px solid var(--border); border-radius: 20px;
+        padding: clamp(16px, 4vw, 22px); background: var(--surface); }
+      [data-theme="light"] .db-card { background: #ffffff;
+        border-color: #ece7f7; box-shadow: 0 2px 10px rgba(76,29,149,.06); }
+      [data-theme="light"] .db-icon-btn { background: #ffffff;
+        border-color: #ece7f7; }
+      .db-card h2 { font-size: 1rem; font-weight: 900; margin: 0 0 8px;
+        display: flex; align-items: center; gap: 8px; }
+      .db-card h2 svg { width: 20px; height: 20px; color: #7c3aed; }
+      .db-sub { color: var(--dim); line-height: 1.75; margin: 0; font-size: .94rem; }
+      .db-level-row { display: flex; align-items: baseline; gap: 10px;
+        flex-wrap: wrap; }
+      .db-level-code { font-size: 2rem; font-weight: 900; color: #7c3aed;
+        line-height: 1.1; }
+      .db-level-name { font-weight: 800; }
+      .db-bar { height: 10px; border-radius: 999px; margin: 12px 0 8px;
+        background: var(--track, rgba(124,58,237,.15)); overflow: hidden; }
+      .db-bar > div { height: 100%; border-radius: 999px; background: #7c3aed; }
+      .db-meta { display: flex; flex-wrap: wrap; gap: 6px 14px;
+        color: var(--dim); font-size: .88rem; }
+      .db-continue { background: rgba(124,58,237,.10);
+        border-color: rgba(124,58,237,.35); }
+      [data-theme="light"] .db-continue { background: #f4f0ff;
+        border-color: #ddd0fb; }
+      .db-continue .db-lesson { font-size: 1.25rem; font-weight: 900;
+        line-height: 1.5; margin: 4px 0; }
+      .db-tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+      .db-tag { border: 1px solid var(--border); border-radius: 999px;
+        padding: 3px 12px; font-size: .82rem; font-weight: 800;
+        color: var(--dim); background: var(--surface); }
+      [data-theme="light"] .db-tag { background: #ffffff; }
+      .db-primary { width: 100%; min-height: 54px; border: 0; cursor: pointer;
+        border-radius: 16px; background: #7c3aed; color: #fff;
+        font-size: 1.05rem; font-weight: 900; font-family: inherit;
+        display: flex; align-items: center; justify-content: center; gap: 8px; }
+      .db-primary svg { width: 20px; height: 20px; }
+      .db-secondary { width: 100%; min-height: 48px; margin-top: 10px;
+        cursor: pointer; border-radius: 16px; background: transparent;
+        border: 1.5px solid rgba(124,58,237,.5); color: #7c3aed;
+        font-weight: 900; font-family: inherit; }
+      [data-theme="dark"] .db-secondary { color: #c4b5fd; }
+      .db-task { display: flex; align-items: center; gap: 12px;
+        padding: 12px 0; border-bottom: 1px solid var(--border); }
+      .db-task:last-child { border-bottom: 0; padding-bottom: 2px; }
+      .db-task-ic { width: 40px; height: 40px; flex: 0 0 40px;
+        border-radius: 12px; display: flex; align-items: center;
+        justify-content: center; background: rgba(124,58,237,.12);
+        color: #7c3aed; }
+      [data-theme="dark"] .db-task-ic { color: #c4b5fd; }
+      .db-task-ic svg { width: 20px; height: 20px; }
+      .db-task.done .db-task-ic { background: rgba(5,150,105,.14);
+        color: #059669; }
+      .db-task-main { flex: 1 1 auto; min-width: 0; }
+      .db-task-main b { display: block; line-height: 1.5; }
+      .db-task-main span { display: block; color: var(--dim);
+        font-size: .86rem; line-height: 1.6; }
+      .db-start { min-height: 44px; padding: 8px 18px; border: 0;
+        border-radius: 12px; background: #7c3aed; color: #fff;
+        font-weight: 900; cursor: pointer; font-family: inherit; }
+      .db-done-tag { color: #059669; font-weight: 900; font-size: .9rem;
+        white-space: nowrap; }
+      .db-time-row { display: flex; flex-wrap: wrap; align-items: center;
+        gap: 8px; margin-bottom: 6px; }
+      .db-chip { min-height: 44px; padding: 8px 16px; border-radius: 999px;
+        border: 1.5px solid var(--border); background: var(--surface);
+        color: var(--text); font-weight: 800; cursor: pointer;
+        font-family: inherit; }
+      .db-chip[aria-pressed="true"] { border-color: #7c3aed;
+        background: rgba(124,58,237,.12); color: #7c3aed; }
+      [data-theme="dark"] .db-chip[aria-pressed="true"] { color: #c4b5fd; }
+      .db-link { background: none; border: 0; color: #7c3aed;
+        font-weight: 900; cursor: pointer; font-family: inherit;
+        min-height: 44px; padding: 8px 4px; }
+      [data-theme="dark"] .db-link { color: #c4b5fd; }
+      .db-stats { display: grid; grid-template-columns: repeat(3, 1fr);
+        gap: 10px; text-align: center; margin-top: 6px; }
+      .db-stat b { display: block; font-size: 1.35rem; font-weight: 900;
+        color: #7c3aed; line-height: 1.3; }
+      [data-theme="dark"] .db-stat b { color: #c4b5fd; }
+      .db-stat span { color: var(--dim); font-size: .84rem; line-height: 1.5; }
+      .db-motivation { text-align: center; color: var(--dim);
+        font-size: .92rem; line-height: 1.7; margin: 0; }
+      .db-motivation b { color: #7c3aed; }
+      [data-theme="dark"] .db-motivation b { color: #c4b5fd; }
+      @media (min-width: 900px) {
+        .db-wrap { grid-template-columns: 1fr 1fr;
+          grid-template-areas: "head head" "welcome welcome"
+            "level continue" "plan vocab" "plan weekly" "motivation motivation";
+          align-items: start; }
+        .db-head { grid-area: head; }
+        .db-welcome { grid-area: welcome; }
+        .db-continue { grid-area: continue; }
+        .db-level { grid-area: level; }
+        .db-plan { grid-area: plan; }
+        .db-vocab { grid-area: vocab; }
+        .db-weekly { grid-area: weekly; }
+        .db-motivation { grid-area: motivation; }
+      }
+      @media (max-width: 430px) {
+        html[lang="en"] .app-nav .nav-label {
+          font-size: 0.58rem; letter-spacing: -0.02em; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .db-wrap * { transition: none !important; animation: none !important; }
+      }
+    </style>
+    <script>
+    /* ===== Dashboard home layer =====
+       [Pages] Dashboard (header, welcome, level, continue, today's
+       plan, vocabulary review, weekly progress, motivation).
+       [Services] reads the same learner state / roadmap / session
+       storage the app and earlier layers use — every number is real
+       (completed lessons, SRS due words, activity minutes). Buttons
+       drive the app's own controls (continue / placement / first
+       lesson / review / account / language settings), so no feature
+       is duplicated or deleted; the old one-goal card stays in the
+       DOM as the mechanism, the details fold below keeps the rest. */
+    (function () {
+      "use strict";
+      var LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"];
+      var LEVEL_INFO = {
+        A1: ["Beginner", "تعبيرات يومية بسيطة وتقديم نفسك"],
+        A2: ["Elementary", "مواقف يومية: تسوق وسفر ووصف"],
+        B1: ["Intermediate", "رأيك وتجاربك باستقلالية"],
+        B2: ["Upper Intermediate", "مناقشات وأفكار معقدة بطلاقة"],
+        C1: ["Advanced", "إنجليزية أكاديمية ومهنية دقيقة"],
+        C2: ["Proficiency", "دقة ومرونة ومعانٍ ضمنية"]
+      };
+      var LESSONS = {"a1-l1": {"lv": "A1", "u": "a1-u1", "uar": "البداية", "uen": "Getting Started", "ar": "مرحبًا! تقديم نفسك", "en": "Hello! Introducing Yourself", "min": 25, "gar": "فعل be: am / is / are", "gen": "The verb be: am / is / are"}, "a1-l2": {"lv": "A1", "u": "a1-u1", "uar": "البداية", "uen": "Getting Started", "ar": "الأرقام والوقت والأيام", "en": "Numbers, Time and Days", "min": 25, "gar": "الجمع و this / that", "gen": "Plurals and this / that"}, "a1-l3": {"lv": "A1", "u": "a1-u2", "uar": "عالمي", "uen": "My World", "ar": "عائلتي وبيتي", "en": "My Family and Home", "min": 25, "gar": "صفات الملكية: my / your / his / her", "gen": "Possessive adjectives: my, your, his, her"}, "a1-l4": {"lv": "A1", "u": "a1-u2", "uar": "عالمي", "uen": "My World", "ar": "روتيني اليومي", "en": "My Daily Routine", "min": 30, "gar": "المضارع البسيط مع I / you / we / they", "gen": "Present simple: I / you / we / they"}, "a1-l5": {"lv": "A1", "u": "a1-u3", "uar": "كل يوم", "uen": "Every Day", "ar": "الطعام والشراب", "en": "Food and Drink", "min": 25, "gar": "a / an وفعل like", "gen": "a / an and like"}, "a1-l6": {"lv": "A1", "u": "a1-u3", "uar": "كل يوم", "uen": "Every Day", "ar": "أماكن في المدينة", "en": "Places in Town", "min": 30, "gar": "there is / there are", "gen": "There is / There are"}, "a2-l1": {"lv": "A2", "u": "a2-u1", "uar": "الحياة والخطط", "uen": "Life and Plans", "ar": "عطلة نهاية الأسبوع الماضية", "en": "Last Weekend", "min": 30, "gar": "الماضي البسيط: المنتظم وغير المنتظم", "gen": "Past simple: regular and irregular"}, "a2-l2": {"lv": "A2", "u": "a2-u1", "uar": "الحياة والخطط", "uen": "Life and Plans", "ar": "خطط المستقبل", "en": "Future Plans", "min": 30, "gar": "going to مقابل will", "gen": "going to vs will"}, "a2-l3": {"lv": "A2", "u": "a2-u2", "uar": "خارج البيت", "uen": "Out and About", "ar": "التسوق والملابس", "en": "Shopping and Clothes", "min": 30, "gar": "المقارنة: bigger / cheaper / more expensive", "gen": "Comparatives: bigger, cheaper, more expensive"}, "a2-l4": {"lv": "A2", "u": "a2-u2", "uar": "خارج البيت", "uen": "Out and About", "ar": "السفر والمواصلات", "en": "Travel and Transport", "min": 30, "gar": "التفضيل و must / have to", "gen": "Superlatives and must / have to"}, "a2-l5": {"lv": "A2", "u": "a2-u3", "uar": "الناس والصحة", "uen": "People and Health", "ar": "الصحة والنصيحة", "en": "Health and Advice", "min": 30, "gar": "should للنصيحة والمضارع المستمر", "gen": "should for advice; present continuous"}, "a2-l6": {"lv": "A2", "u": "a2-u3", "uar": "الناس والصحة", "uen": "People and Health", "ar": "الطقس والكميات", "en": "Weather and Quantities", "min": 30, "gar": "much / many / a lot of", "gen": "much / many / a lot of"}, "b1-l1": {"lv": "B1", "u": "b1-u1", "uar": "التجارب", "uen": "Experiences", "ar": "تجارب الحياة", "en": "Life Experiences", "min": 35, "gar": "المضارع التام: ever / never / just / already / yet", "gen": "Present perfect: ever, never, just, already, yet"}, "b1-l2": {"lv": "B1", "u": "b1-u1", "uar": "التجارب", "uen": "Experiences", "ar": "سرد قصة", "en": "Telling a Story", "min": 35, "gar": "الماضي المستمر مع الماضي البسيط", "gen": "Past continuous + past simple"}, "b1-l3": {"lv": "B1", "u": "b1-u2", "uar": "الآراء والاختيارات", "uen": "Opinions and Choices", "ar": "الآراء والنقاش", "en": "Opinions and Discussion", "min": 35, "gar": "الجمل الشرطية: الصفرية والأولى", "gen": "Zero and first conditionals"}, "b1-l4": {"lv": "B1", "u": "b1-u2", "uar": "الآراء والاختيارات", "uen": "Opinions and Choices", "ar": "العمل والطموحات", "en": "Work and Ambitions", "min": 35, "gar": "الجملة الشرطية الثانية", "gen": "Second conditional"}, "b1-l5": {"lv": "B1", "u": "b1-u3", "uar": "الإعلام والمجتمع", "uen": "Media and Society", "ar": "الأخبار والإعلام", "en": "News and Media", "min": 35, "gar": "المبني للمجهول: الحاضر والماضي", "gen": "Passive voice: present and past"}, "b1-l6": {"lv": "B1", "u": "b1-u3", "uar": "الإعلام والمجتمع", "uen": "Media and Society", "ar": "بيئتنا", "en": "Our Environment", "min": 35, "gar": "جمل الوصل: who / which / that", "gen": "Relative clauses: who, which, that"}, "b2-l1": {"lv": "B2", "u": "b2-u1", "uar": "الأفكار والحجاج", "uen": "Ideas and Argument", "ar": "بناء الحجة", "en": "Building an Argument", "min": 40, "gar": "التنازل: although / despite / in spite of", "gen": "Concession: although, despite, in spite of"}, "b2-l2": {"lv": "B2", "u": "b2-u1", "uar": "الأفكار والحجاج", "uen": "Ideas and Argument", "ar": "الإنجليزية الأكاديمية", "en": "Academic English", "min": 40, "gar": "الجملة الشرطية الثالثة", "gen": "Third conditional"}, "b2-l3": {"lv": "B2", "u": "b2-u2", "uar": "الحياة المهنية", "uen": "Professional Life", "ar": "الاجتماعات والكلام المنقول", "en": "Meetings and Reported Speech", "min": 40, "gar": "الكلام المنقول", "gen": "Reported speech"}, "b2-l4": {"lv": "B2", "u": "b2-u2", "uar": "الحياة المهنية", "uen": "Professional Life", "ar": "التكنولوجيا والمجتمع", "en": "Technology and Society", "min": 40, "gar": "المبني للمجهول غير الشخصي", "gen": "Impersonal passive: It is said that…"}, "b2-l5": {"lv": "B2", "u": "b2-u3", "uar": "الكتابة والعرض", "uen": "Writing and Presentation", "ar": "الكتابة الرسمية وغير الرسمية", "en": "Formal and Informal Writing", "min": 40, "gar": "مستوى الأسلوب وصيغ التهذيب", "gen": "Register and polite forms"}, "b2-l6": {"lv": "B2", "u": "b2-u3", "uar": "الكتابة والعرض", "uen": "Writing and Presentation", "ar": "العروض والمناظرات", "en": "Presentations and Debate", "min": 40, "gar": "المستقبل التام والمستمر", "gen": "Future perfect and future continuous"}, "c1-l1": {"lv": "C1", "u": "c1-u1", "uar": "الدقة الأكاديمية", "uen": "Academic Precision", "ar": "تخفيف الادعاءات الأكاديمية", "en": "Hedging Academic Claims", "min": 45, "gar": "التخفيف الأكاديمي: may / tend to / appears to", "gen": "Hedging: may, tend to, appears to, is likely to"}, "c1-l2": {"lv": "C1", "u": "c1-u1", "uar": "الدقة الأكاديمية", "uen": "Academic Precision", "ar": "القراءة النقدية: التحيز والدليل", "en": "Reading Critically: Bias and Evidence", "min": 45, "gar": "أفعال النقل: claim / argue / imply / acknowledge", "gen": "Reporting verbs: claim, argue, imply, acknowledge"}, "c1-l3": {"lv": "C1", "u": "c1-u2", "uar": "التأثير المهني", "uen": "Professional Influence", "ar": "التفاوض والإقناع", "en": "Negotiating and Persuading", "min": 45, "gar": "التنازل المشروط: provided that / as long as", "gen": "Conditional concessions: provided that, as long as, were we to"}, "c1-l4": {"lv": "C1", "u": "c1-u2", "uar": "التأثير المهني", "uen": "Professional Influence", "ar": "الاجتماعات: القرارات والاعتراض", "en": "Meetings: Decisions and Dissent", "min": 45, "gar": "الاعتراض الدبلوماسي", "gen": "Diplomatic disagreement: I take your point, but…"}, "c1-l5": {"lv": "C1", "u": "c1-u3", "uar": "قواعد دقيقة", "uen": "Nuanced Grammar", "ar": "القلب والتوكيد", "en": "Inversion and Emphasis", "min": 45, "gar": "القلب: Never have I / Not only did / Hardly had", "gen": "Inversion: Never have I…, Not only did…, Hardly had… when"}, "c1-l6": {"lv": "C1", "u": "c1-u3", "uar": "قواعد دقيقة", "uen": "Nuanced Grammar", "ar": "الشرطيات المختلطة والندم", "en": "Mixed Conditionals and Regret", "min": 45, "gar": "الشرطيات المختلطة و wish / if only", "gen": "Mixed conditionals + wish / if only"}, "c2-l1": {"lv": "C2", "u": "c2-u1", "uar": "الفروق الدقيقة والتعبيرات", "uen": "Nuance and Idiom", "ar": "التعبيرات الاصطلاحية ودلالات الكلمات", "en": "Idiom and Connotation", "min": 50, "gar": "الدلالة والتلازم اللفظي", "gen": "Connotation and collocation at C2"}, "c2-l2": {"lv": "C2", "u": "c2-u1", "uar": "الفروق الدقيقة والتعبيرات", "uen": "Nuance and Idiom", "ar": "المعنى الضمني والنبرة", "en": "Implied Meaning and Tone", "min": 50, "gar": "المعنى الضمني: قول أقل وقصد أكثر", "gen": "Implicature: saying less, meaning more"}, "c2-l3": {"lv": "C2", "u": "c2-u2", "uar": "الحجاج والأسلوب", "uen": "Argument and Style", "ar": "الحجاج: المغالطات والرد", "en": "Argumentation: Fallacies and Rebuttal", "min": 50, "gar": "لغة الدحض", "gen": "Rebuttal language: even if, that does not follow, by the same logic"}, "c2-l4": {"lv": "C2", "u": "c2-u2", "uar": "الحجاج والأسلوب", "uen": "Argument and Style", "ar": "إعادة الصياغة والدقة", "en": "Paraphrasing and Precision", "min": 50, "gar": "الأفعال الدقيقة وإعادة الصياغة الأمينة", "gen": "Precision verbs and faithful paraphrase"}, "c2-l5": {"lv": "C2", "u": "c2-u3", "uar": "الإتقان في الاستخدام", "uen": "Mastery in Use", "ar": "الأسلوب والفكاهة والتخفيف", "en": "Register, Humour and Understatement", "min": 50, "gar": "التحكم في مستوى الأسلوب", "gen": "Register control: formal, neutral, colloquial"}, "c2-l6": {"lv": "C2", "u": "c2-u3", "uar": "الإتقان في الاستخدام", "uen": "Mastery in Use", "ar": "المشروع الختامي: عرض ودفاع", "en": "Capstone: Briefing and Defence", "min": 55, "gar": "بنية الإحاطة: قرار، دليل، مفاضلة، توصية", "gen": "Briefing structure: decision, evidence, trade-off, recommendation"}};
+      var ORDER = [];
+      LEVELS.forEach(function (lv) {
+        for (var i = 1; i <= 6; i++) ORDER.push(lv.toLowerCase() + "-l" + i);
+      });
+      var ICONS = {
+        route: '<circle cx="5" cy="19" r="2.4"/><circle cx="19" cy="5" r="2.4"/><path d="M7.4 19H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h.6"/>',
+        bell: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/>',
+        user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.6 4.5-5 8-5s6.5 1.4 8 5"/>',
+        globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.7 2.6 4 5.6 4 9s-1.3 6.4-4 9c-2.7-2.6-4-5.6-4-9s1.3-6.4 4-9z"/>',
+        play: '<path d="M7 4.5v15l13-7.5z"/>',
+        check: '<path d="M4 12.5l5 5L20 6.5"/>',
+        book: '<path d="M4 19V5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2z"/><path d="M4 19a2 2 0 0 0 2 2h14"/>',
+        cards: '<rect x="3" y="6" width="14" height="15" rx="2"/><path d="M7 6V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-2"/>',
+        chart: '<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',
+        clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+        target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4"/>',
+        chat: '<path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/>',
+        pen: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+        spark: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>'
+      };
+      function icon(name) {
+        return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+          'stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" ' +
+          'aria-hidden="true">' + (ICONS[name] || ICONS.spark) + "</svg>";
+      }
+      function lang() { return document.documentElement.lang === "en" ? "en" : "ar"; }
+      function L(ar, en) { return lang() === "ar" ? ar : en; }
+      function esc(s) {
+        return String(s == null ? "" : s).replace(/[&<>\"']/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;",
+            '"': "&quot;", "'": "&#39;" }[c];
+        });
+      }
+      function readJson(key) {
+        try {
+          var v = JSON.parse(localStorage.getItem(key) || "null");
+          return v && typeof v === "object" ? v : {};
+        } catch (e) { return {}; }
+      }
+      function state() {
+        var s = readJson("english-a1-b2-learner-state-v1");
+        return { profile: s.profile || {},
+          lessons: Array.isArray(s.lessons) ? s.lessons : [],
+          words: Array.isArray(s.words) ? s.words : [],
+          mistakes: Array.isArray(s.mistakes) ? s.mistakes : [],
+          quizzes: Array.isArray(s.quizzes) ? s.quizzes : [],
+          activity: Array.isArray(s.activity) ? s.activity : [] };
+      }
+      function dayKey(d) {
+        return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") +
+          "-" + String(d.getDate()).padStart(2, "0");
+      }
+      function mainEl() {
+        return document.querySelector(
+          "#root div.mx-auto.w-full.max-w-5xl, #root div.mx-auto.w-full.max-w-3xl, #root main");
+      }
+      function navLabel() {
+        var b = document.querySelector('.app-nav button[aria-current="page"]');
+        return b ? b.textContent : "";
+      }
+      function clickNav(ar, en) {
+        var btns = document.querySelectorAll(".app-nav .nav-btn");
+        for (var i = 0; i < btns.length; i++) {
+          if (btns[i].id === "ch-nav-btn" || btns[i].id === "p2-nav-btn") continue;
+          if (btns[i].textContent.indexOf(ar) !== -1 ||
+              btns[i].textContent.indexOf(en) !== -1) {
+            btns[i].click(); return true;
+          }
+        }
+        return false;
+      }
+      function learnerName() {
+        var p2 = readJson("english-phase2-v1");
+        if (p2.certName) return String(p2.certName).trim().split(/\s+/)[0];
+        var s = readJson("english-platform-supabase-session");
+        if (s.user) {
+          var name = (s.user.displayName || "").trim();
+          if (name) return name.split(/\s+/)[0];
+          if (s.user.email) return s.user.email.split("@")[0];
+        }
+        return "";
+      }
+      function dashboardData() {
+        var st = state();
+        var rm = readJson("english-roadmap-v1");
+        var p2 = readJson("english-phase2-v1");
+        var done = {};
+        st.lessons.forEach(function (l) { done[l.lessonId] = l; });
+        var placed = st.profile.placementLevel || null;
+        var start = placed
+          ? ORDER.findIndex(function (id) { return LESSONS[id].lv === placed; })
+          : 0;
+        if (start < 0) start = 0;
+        var nextId = null;
+        for (var i = start; i < ORDER.length; i++) {
+          if (!done[ORDER[i]]) { nextId = ORDER[i]; break; }
+        }
+        var level = nextId ? LESSONS[nextId].lv : "C2";
+        var levelDone = ORDER.filter(function (id) {
+          return LESSONS[id].lv === level && done[id];
+        }).length;
+        var placedAbove = placed && LEVELS.indexOf(placed) > LEVELS.indexOf(level);
+        if (placedAbove) levelDone = 6;
+        /* Level gate: all 6 lessons done, final assessment not passed. */
+        var gate = null;
+        for (var gi = 0; gi < LEVELS.length; gi++) {
+          var lv = LEVELS[gi];
+          if (placed && LEVELS.indexOf(placed) > gi) continue;
+          var cnt = ORDER.filter(function (id) {
+            return LESSONS[id].lv === lv && done[id];
+          }).length;
+          if (cnt < 6) break;
+          var pass = ((p2.settings || {}).passMarks || {})[lv] || 80;
+          var best = null;
+          st.quizzes.forEach(function (q) {
+            if (q.kind === "level" && q.refId === lv && q.total > 0) {
+              best = Math.max(best || 0, q.score / q.total * 100);
+            }
+          });
+          if (best == null || best < pass) { gate = lv; break; }
+        }
+        var due = st.words.filter(function (w) {
+          return new Date(w.dueAt).getTime() <= Date.now();
+        }).length;
+        var openMistakes = st.mistakes.filter(function (m) {
+          return !m.resolved;
+        }).length;
+        var dailyMin = rm.dailyMin || st.profile.dailyGoalMin || null;
+        var ticked = (rm.today && rm.today.date === dayKey(new Date()))
+          ? (rm.today.steps || []) : [];
+        var weekMinutes = 0, weekLessons = 0;
+        var cutoff = new Date(); cutoff.setDate(cutoff.getDate() - 6);
+        st.activity.forEach(function (a) {
+          if (a.day && a.day >= dayKey(cutoff)) {
+            weekMinutes += a.minutes || 0;
+            weekLessons += a.lessons || 0;
+          }
+        });
+        return { st: st, rm: rm, done: done, placed: placed,
+          brandNew: !placed && st.lessons.length === 0,
+          nextId: nextId, level: level, levelDone: levelDone, gate: gate,
+          due: due, openMistakes: openMistakes, dailyMin: dailyMin,
+          ticked: ticked, weekMinutes: weekMinutes,
+          weekLessons: weekLessons, name: learnerName() };
+      }
+      function planTasks(d) {
+        var mins = d.dailyMin || 30;
+        function scale(defs) {
+          var total = defs.reduce(function (n, x) { return n + x.w; }, 0);
+          var out = defs.map(function (x) {
+            return Math.max(2, Math.round(x.w / total * mins));
+          });
+          var diff = mins - out.reduce(function (n, m) { return n + m; }, 0);
+          if (out.length) out[0] = Math.max(2, out[0] + diff);
+          return defs.map(function (x, i) {
+            x.minutes = out[i]; return x;
+          });
+        }
+        function groupedDone(ids) {
+          var doneCount = ids.filter(function (id) {
+            return d.ticked.indexOf(id) !== -1;
+          }).length;
+          return doneCount === ids.length ? "done"
+            : doneCount > 0 ? "started" : "todo";
+        }
+        if (d.brandNew) {
+          return scale([
+            { id: "placement", icon: "target", w: 10, state: "todo",
+              title: L("اختبار تحديد المستوى", "Placement test"),
+              desc: L("36 سؤالًا قصيرًا عشان تبدأ من مكانك الصح",
+                      "36 short questions to start in the right place") },
+            { id: "first", icon: "book", w: 10, state: "todo",
+              title: L("أول درس: " + LESSONS["a1-l1"].ar,
+                       "First lesson: " + LESSONS["a1-l1"].en),
+              desc: L("جرّبه من غير حساب", "Try it without an account") }
+          ]);
+        }
+        if (d.gate) {
+          return scale([
+            { id: "revision", icon: "cards", w: 6,
+              state: groupedDone(["revision"]),
+              title: L("راجع اللي عليك الأول", "Review what is due first"),
+              desc: L(d.due + " كلمة مستحقة و" + d.openMistakes + " غلطة مفتوحة",
+                      d.due + " due words and " + d.openMistakes + " open mistakes") },
+            { id: "assessment", icon: "target", w: 14, state: "todo",
+              title: L("تقييم نهاية " + d.gate, d.gate + " final assessment"),
+              desc: L("النجاح بيفتح المستوى اللي بعده",
+                      "Passing opens the next level") }
+          ]);
+        }
+        if (!d.nextId) {
+          return scale([
+            { id: "revision", icon: "cards", w: 10,
+              state: groupedDone(["revision"]),
+              title: L("مراجعة كلماتك وغلطاتك", "Review words and mistakes"),
+              desc: L("خلصت كل الدروس — ثبّت مستواك",
+                      "All lessons done — keep it sharp") }
+          ]);
+        }
+        var lesson = LESSONS[d.nextId];
+        return scale([
+          { id: "vocab", icon: "book", w: 8, state: groupedDone(["vocab"]),
+            title: L("كلمات الدرس", "Lesson words"),
+            desc: L(lesson.ar, lesson.en) },
+          { id: "grammar", icon: "pen", w: 10, state: groupedDone(["grammar"]),
+            title: L("القاعدة: " + lesson.gar, "Grammar: " + lesson.gen),
+            desc: L("بمثال من موقف الدرس", "With an example from the lesson") },
+          { id: "reading-listening", icon: "chat", w: 12,
+            state: groupedDone(["reading", "listening"]),
+            title: L("قراءة واستماع", "Reading and listening"),
+            desc: L("نص الدرس وحوارُه بأسئلتهم", "Lesson text and dialogue with questions") },
+          { id: "speaking-writing", icon: "chat", w: 12,
+            state: groupedDone(["speaking", "writing"]),
+            title: L("تكلّم واكتب بنفسك", "Speak and write yourself"),
+            desc: L("استخدم اللي اتعلمته في جملك", "Use what you learned in your own sentences") },
+          { id: "practice-revision", icon: "target", w: 15,
+            state: groupedDone(["practice", "revision"]),
+            title: L("تدريب ومراجعة سريعة", "Practice and quick review"),
+            desc: L("تمارين بتصحيح فوري وملخص الدرس",
+                    "Exercises with instant feedback and a summary") }
+        ]);
+      }
+      var showTimeChooser = false;
+      function renderDashboard(main) {
+        var d = dashboardData();
+        var wrap = document.getElementById("db-home");
+        if (!wrap) {
+          wrap = document.createElement("section");
+          wrap.id = "db-home"; wrap.className = "db-wrap";
+          main.insertBefore(wrap, main.firstChild);
+        } else if (wrap.parentNode !== main) {
+          main.insertBefore(wrap, main.firstChild);
+        }
+        document.body.classList.add("db-on");
+        var tasks = planTasks(d);
+        var allDone = tasks.length > 0 && tasks.every(function (t) {
+          return t.state === "done";
+        });
+        var hour = new Date().getHours();
+        var greeting = hour < 12 ? L("صباح الخير", "Good morning")
+          : hour < 18 ? L("أهلًا", "Hello") : L("مساء الخير", "Good evening");
+        var sig = JSON.stringify([lang(), d.name, d.level, d.levelDone,
+          d.nextId, d.gate, d.brandNew, d.due, d.openMistakes, d.dailyMin,
+          d.ticked, d.weekMinutes, d.weekLessons, d.st.words.length,
+          d.st.lessons.length, showTimeChooser, greeting,
+          tasks.map(function (t) { return t.id + t.state + t.minutes; })]);
+        if (wrap.dataset.sig === sig) return;
+        wrap.dataset.sig = sig;
+        var nextLevel = LEVELS[LEVELS.indexOf(d.level) + 1] || null;
+        var pct = Math.round(d.levelDone / 6 * 100);
+        var lesson = d.nextId ? LESSONS[d.nextId] : null;
+        var notifyCount = d.due + d.openMistakes;
+        var motivations = [
+          L("خطوة صغيرة النهاردة أحسن من خطة كبيرة بكرة.",
+            "A small step today beats a big plan tomorrow."),
+          L("كل كلمة بتتعلمها بتفتح باب جديد.",
+            "Every word you learn opens a new door."),
+          L("الاستمرارية أهم من السرعة — كمّل على قدك.",
+            "Consistency beats speed — keep your pace."),
+          L("غلطاتك مش فشل، دي خريطة طريقك للتحسن.",
+            "Mistakes are not failure; they are your map to improve.")
+        ];
+        var motivation = motivations[
+          Math.floor(Date.now() / 86400000) % motivations.length];
+        var continueHtml;
+        if (d.brandNew) {
+          continueHtml =
+            '<div class="db-tags"><span class="db-tag"><bdi dir="ltr">A1</bdi></span>' +
+            '<span class="db-tag">' + L("البداية", "Getting Started") + "</span></div>" +
+            '<p class="db-lesson">' + esc(LESSONS["a1-l1"].ar === LESSONS["a1-l1"].en
+              ? LESSONS["a1-l1"].en : L(LESSONS["a1-l1"].ar, LESSONS["a1-l1"].en)) + "</p>" +
+            '<p class="db-sub">' + L(
+              "ابدأ بأول درس من غير حساب، أو اعرف مستواك الأول وابدأ من مكانك الصح.",
+              "Start with the first lesson without an account, or find your level first and start in the right place.") + "</p>" +
+            '<div style="height:12px"></div>' +
+            '<button type="button" class="db-primary" data-db-action="first">' +
+            icon("play") + L("ابدأ التعلم", "Start Learning") + "</button>" +
+            '<button type="button" class="db-secondary" data-db-action="placement">' +
+            L("اعرف مستواك الأول (36 سؤالًا)", "Find your level first (36 questions)") +
+            "</button>";
+        } else if (d.gate) {
+          continueHtml =
+            '<div class="db-tags"><span class="db-tag"><bdi dir="ltr">' + d.gate +
+            '</bdi></span><span class="db-tag">' +
+            L("تقييم نهاية المستوى", "Final assessment") + "</span></div>" +
+            '<p class="db-lesson">' + L("خلّصت دروس " + d.gate + " الستة",
+              "You finished all six " + d.gate + " lessons") + "</p>" +
+            '<p class="db-sub">' + L(
+              "فاضل تقييم نهاية المستوى عشان يفتح اللي بعده. راجع غلطاتك الأول لو حابب.",
+              "The final assessment is left to open the next level. Review your mistakes first if you like.") + "</p>" +
+            '<div style="height:12px"></div>' +
+            '<button type="button" class="db-primary" data-db-action="continue">' +
+            icon("play") + L("كمّل: التقييم", "Continue: assessment") + "</button>";
+        } else if (!lesson) {
+          continueHtml =
+            '<p class="db-lesson">' + L("خلّصت المسار كله من A1 لـC2",
+              "You finished the whole A1–C2 path") + "</p>" +
+            '<p class="db-sub">' + L("راجع كلماتك وغلطاتك عشان تثبّت مستواك.",
+              "Review your words and mistakes to keep your level sharp.") + "</p>" +
+            '<div style="height:12px"></div>' +
+            '<button type="button" class="db-primary" data-db-action="review">' +
+            icon("cards") + L("ابدأ المراجعة", "Start Review") + "</button>";
+        } else {
+          continueHtml =
+            '<div class="db-tags"><span class="db-tag"><bdi dir="ltr">' +
+            lesson.lv + '</bdi> · ' + esc(L(lesson.uar, lesson.uen)) + "</span>" +
+            '<span class="db-tag">' + L("درس", "Lesson") + "</span>" +
+            '<span class="db-tag">' + lesson.min + " " +
+            L("دقيقة", "min") + "</span></div>" +
+            '<p class="db-lesson">' + esc(L(lesson.ar, lesson.en)) + "</p>" +
+            '<p class="db-sub">' + L("هتستخدم: " + lesson.gar,
+              "You will use: " + lesson.gen) + " · " +
+            L("وقفت هنا — ده درسك الجاي في المسار.",
+              "You stopped here — this is your next lesson on the path.") + "</p>" +
+            '<div style="height:12px"></div>' +
+            '<button type="button" class="db-primary" data-db-action="continue">' +
+            icon("play") + L("كمّل التعلم", "Continue Learning") + "</button>";
+        }
+        var timeHtml;
+        if (!d.dailyMin || showTimeChooser) {
+          timeHtml = '<p class="db-sub" style="margin-bottom:10px">' +
+            L("عندك وقت قد إيه النهاردة؟ الخطة هتتظبط عليه.",
+              "How much time do you have today? The plan adapts to it.") +
+            '</p><div class="db-time-row">' +
+            [20, 30, 45, 60, 90, 120].map(function (n) {
+              return '<button type="button" class="db-chip" data-db-minutes="' +
+                n + '" aria-pressed="' + (d.dailyMin === n) + '">' + n + " " +
+                L("دقيقة", "min") + "</button>";
+            }).join("") + "</div>";
+        } else {
+          timeHtml = '<div class="db-time-row"><span class="db-sub">' +
+            icon("clock").replace("<svg", '<svg style="width:16px;height:16px;vertical-align:-3px"') +
+            " " + L("خطة النهاردة: " + d.dailyMin + " دقيقة",
+                    "Today's plan: " + d.dailyMin + " min") +
+            '</span><button type="button" class="db-link" data-db-action="change-time">' +
+            L("غيّر الوقت", "Change time") + "</button></div>";
+        }
+        var planHtml = (!d.dailyMin && !showTimeChooser)
+          ? timeHtml
+          : timeHtml + (allDone
+            ? '<p class="db-sub"><b>' + L("خلّصت خطة النهاردة ✓",
+                "Today's plan is complete ✓") + "</b> " +
+              L("ارتاح، أو راجع كلماتك لو حابب زيادة.",
+                "Rest, or review your words if you want more.") + "</p>"
+            : tasks.map(function (t) {
+                return '<div class="db-task' +
+                  (t.state === "done" ? " done" : "") + '">' +
+                  '<div class="db-task-ic">' +
+                  icon(t.state === "done" ? "check" : t.icon) + "</div>" +
+                  '<div class="db-task-main"><b>' + esc(t.title) + "</b>" +
+                  "<span>" + esc(t.desc) + " · " + t.minutes + " " +
+                  L("دقيقة", "min") +
+                  (t.state === "started"
+                    ? " · " + L("بدأت فيها", "Started") : "") +
+                  "</span></div>" +
+                  (t.state === "done"
+                    ? '<span class="db-done-tag">' + L("خلصت ✓", "Done ✓") + "</span>"
+                    : '<button type="button" class="db-start" data-db-task="' +
+                      t.id + '">' + L("ابدأ", "Start") + "</button>") +
+                  "</div>";
+              }).join(""));
+        wrap.innerHTML =
+          '<header class="db-head"><div class="db-brand">' +
+          '<div class="db-logo">' + icon("route") + "</div><div>" +
+          "<b>English Path</b><span>" +
+          L("منصة تعليم الإنجليزية A1–C2", "English learning A1–C2") +
+          "</span></div></div>" +
+          '<button type="button" class="db-icon-btn" data-db-action="lang" ' +
+          'aria-label="' + L("Switch to English", "التبديل للعربية") + '">' +
+          icon("globe") + "<span>" + (lang() === "ar" ? "EN" : "عربي") +
+          "</span></button>" +
+          (notifyCount > 0
+            ? '<button type="button" class="db-icon-btn" data-db-action="review" ' +
+              'aria-label="' + L("عندك " + notifyCount + " حاجة للمراجعة",
+                notifyCount + " items to review") + '">' + icon("bell") +
+              '<span class="db-badge">' + notifyCount + "</span></button>"
+            : "") +
+          '<button type="button" class="db-icon-btn" data-db-action="account" ' +
+          'aria-label="' + L("حسابي", "My account") + '">' + icon("user") +
+          "</button></header>" +
+          '<div class="db-welcome"><h1>' + esc(greeting) +
+          (d.name ? "، " + esc(d.name) : "") + "</h1><p>" +
+          (d.brandNew
+            ? L("خط واحد واضح من A1 لـC2، على وقتك ومستواك.",
+                "One clear line from A1 to C2, fitted to your time and level.")
+            : L("انت في " + d.level + "، وخلّصت " + d.st.lessons.length +
+                  " من 36 درس. دي خطوتك الجاية.",
+                "You are at " + d.level + " with " + d.st.lessons.length +
+                  " of 36 lessons done. Here is your next step.")) +
+          "</p></div>" +
+          '<section class="db-card db-level"><h2>' + icon("target") +
+          L("مستواك الحالي", "Current Level") + "</h2>" +
+          '<div class="db-level-row"><span class="db-level-code"><bdi dir="ltr">' +
+          d.level + '</bdi></span><span class="db-level-name">' +
+          esc(LEVEL_INFO[d.level][0]) + "</span></div>" +
+          '<p class="db-sub">' + esc(L(LEVEL_INFO[d.level][1],
+            LEVEL_INFO[d.level][0] + " level")) + "</p>" +
+          '<div class="db-bar" role="progressbar" aria-valuenow="' + pct +
+          '" aria-valuemin="0" aria-valuemax="100" aria-label="' +
+          L("تقدم المستوى", "Level progress") + '"><div style="width:' +
+          pct + '%"></div></div>' +
+          '<div class="db-meta"><span>' + d.levelDone + "/6 " +
+          L("دروس", "lessons") + " · " + pct + "%</span>" +
+          (nextLevel
+            ? "<span>" + L("اللي بعده: ", "Next: ") +
+              '<bdi dir="ltr">' + nextLevel + "</bdi> " +
+              esc(LEVEL_INFO[nextLevel][0]) + "</span>"
+            : "<span>" + L("آخر مستوى في المسار", "Final level") + "</span>") +
+          "</div></section>" +
+          '<section class="db-card db-continue"><h2>' + icon("play") +
+          L("كمّل من حيث وقفت", "Continue Learning") + "</h2>" +
+          continueHtml + "</section>" +
+          '<section class="db-card db-plan"><h2>' + icon("clock") +
+          L("خطة النهاردة", "Today's Learning Plan") + "</h2>" +
+          planHtml + "</section>" +
+          '<section class="db-card db-vocab"><h2>' + icon("cards") +
+          L("مراجعة الكلمات", "Vocabulary Review") + "</h2>" +
+          (d.due > 0
+            ? '<p class="db-sub">' + L(
+                "عندك " + d.due + " كلمة مستحقة للمراجعة النهاردة.",
+                d.due + " words are due for review today.") + "</p>" +
+              '<div style="height:12px"></div>' +
+              '<button type="button" class="db-primary" data-db-action="review">' +
+              icon("cards") + L("ابدأ المراجعة", "Start Review") + "</button>"
+            : '<p class="db-sub">' + L(
+                "مفيش كلمات مستحقة دلوقتي — انت محدّث ✓",
+                "You're all caught up ✓ No words due right now.") + "</p>") +
+          "</section>" +
+          '<section class="db-card db-weekly"><h2>' + icon("chart") +
+          L("تقدم الأسبوع", "Weekly Progress") + "</h2>" +
+          '<div class="db-stats">' +
+          "<div class=\"db-stat\"><b>" + d.weekMinutes + "</b><span>" +
+          L("دقيقة آخر 7 أيام", "minutes, last 7 days") + "</span></div>" +
+          "<div class=\"db-stat\"><b>" + d.weekLessons + "</b><span>" +
+          L("درس آخر 7 أيام", "lessons, last 7 days") + "</span></div>" +
+          "<div class=\"db-stat\"><b>" + d.st.words.length + "</b><span>" +
+          L("كلمة محفوظة عندك", "words saved") + "</span></div>" +
+          "</div></section>" +
+          '<p class="db-motivation"><b>✦</b> ' + esc(motivation) + "</p>";
+        wrap.querySelectorAll("[data-db-action]").forEach(function (b) {
+          b.onclick = function () { dbAction(b.dataset.dbAction); };
+        });
+        wrap.querySelectorAll("[data-db-task]").forEach(function (b) {
+          b.onclick = function () { dbTask(b.dataset.dbTask); };
+        });
+        wrap.querySelectorAll("[data-db-minutes]").forEach(function (b) {
+          b.onclick = function () {
+            var rm = readJson("english-roadmap-v1");
+            rm.dailyMin = Number(b.dataset.dbMinutes);
+            try {
+              localStorage.setItem("english-roadmap-v1", JSON.stringify(rm));
+            } catch (e) {}
+            showTimeChooser = false;
+            var wrapEl = document.getElementById("db-home");
+            if (wrapEl) wrapEl.dataset.sig = "";
+            schedule();
+          };
+        });
+      }
+      function clickTp(selector) {
+        var b = document.querySelector(selector);
+        if (b) { b.click(); return true; }
+        return false;
+      }
+      function dbAction(action) {
+        if (action === "continue") {
+          if (!clickTp("[data-tp-continue]")) clickNav("المسار", "Path");
+        } else if (action === "first") {
+          if (!clickTp("[data-tp-first]")) clickNav("المسار", "Path");
+        } else if (action === "placement") {
+          if (!clickTp("[data-tp-placement]")) {
+            if (!clickTp("[data-tp-continue]")) clickNav("المسار", "Path");
+          }
+        } else if (action === "review") {
+          clickNav("المراجعة", "Review");
+        } else if (action === "account") {
+          clickNav("المزيد", "More");
+        } else if (action === "change-time") {
+          showTimeChooser = true;
+          var wrapEl = document.getElementById("db-home");
+          if (wrapEl) wrapEl.dataset.sig = "";
+          schedule();
+        } else if (action === "lang") {
+          toggleLanguage();
+        }
+      }
+      function dbTask(id) {
+        if (id === "placement") dbAction("placement");
+        else if (id === "first") dbAction("first");
+        else if (id === "revision") dbAction("review");
+        else dbAction("continue");
+      }
+      /* Language toggle drives the app's own settings control in
+         More (profile.lang), then returns home. */
+      function toggleLanguage() {
+        var target = lang() === "ar" ? "English" : "العربية";
+        clickNav("المزيد", "More");
+        var tries = 0;
+        var timer = setInterval(function () {
+          tries++;
+          var main = mainEl();
+          if (main) {
+            /* Open folded settings if present. */
+            main.querySelectorAll("button").forEach(function (b) {
+              if (/^تفاصيل|^Details/.test(b.textContent.trim()) &&
+                  b.getAttribute("aria-expanded") !== "true") b.click();
+            });
+            var btns = main.querySelectorAll("button");
+            for (var i = 0; i < btns.length; i++) {
+              if (btns[i].textContent.trim() === target) {
+                clearInterval(timer);
+                btns[i].click();
+                setTimeout(function () { clickNav("الرئيسية", "Home"); }, 350);
+                return;
+              }
+            }
+          }
+          if (tries > 12) {
+            clearInterval(timer);
+            clickNav("الرئيسية", "Home");
+          }
+        }, 250);
+      }
+      var queued = false;
+      function schedule() {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(function () {
+          queued = false;
+          try {
+            var label = navLabel();
+            var onHome = /الرئيسية|Home/.test(label);
+            var main = mainEl();
+            if (!onHome || !main) {
+              document.body.classList.remove("db-on");
+              return;
+            }
+            if (document.getElementById("p2-page") &&
+                !document.getElementById("p2-page").hidden) return;
+            var chPage = document.getElementById("ch-page");
+            if (chPage && !chPage.hidden) return;
+            if (main.querySelector(".lesson-sections")) return;
+            renderDashboard(main);
+          } catch (e) { /* never break the app */ }
+        });
+      }
+      function init() {
+        schedule();
+        new MutationObserver(schedule).observe(document.body,
+          { childList: true, subtree: true });
         setInterval(schedule, 1800);
       }
       if (document.readyState === "loading") {
