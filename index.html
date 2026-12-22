@@ -3789,7 +3789,7 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
         var add = sectionByHeading(main, "أضف كلمة", "Add your own word");
         if (add) {
           ensureToggle("cx-dict-add", add, "dictAdd",
-            L("➕ أضف كلمة بنفسك ▾", "➕ Add your own word ▾"),
+            L("+ أضف كلمة بنفسك ▾", "+ Add your own word ▾"),
             L("إخفاء نموذج الإضافة ▴", "Hide the add form ▴"));
         }
       }
@@ -7213,8 +7213,8 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
             action: "review" }, 10);
           push({ id: "challenge", icon: "swords", done: isTicked("challenge"),
             title: L("تحدي على جزء خلّصته", "Challenge on a finished part"),
-            sub: L("ثبّت مستواك ضد صديق أو خصم عشوائي أو تدريب بوت.",
-                   "Lock in your level against a friend, a random opponent, or bot training."),
+            sub: L("استخدم اللي ذاكرته بجد: جمل وتسجيل واستماع، ونقط على تحسّنك.",
+                   "Use what you studied for real: sentences, recording and listening, points for improvement."),
             action: "challenge" }, 8);
           return { tasks: tasks, weights: weights, kind: "done" };
         }
@@ -7359,8 +7359,8 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
           push({ id: "extra-challenge", icon: "swords",
             done: isTicked("extra-challenge"),
             title: L("تحدي تثبيت", "Lock-in challenge"),
-            sub: L("ثبّت اللي ذاكرته ضد صديق أو خصم أو بوت.",
-                   "Lock in what you studied against a friend, opponent or bot."),
+            sub: L("استخدم اللي ذاكرته بجد، ونقط على تحسّنك مش سرعتك.",
+                   "Use what you studied for real; points for improvement, not speed."),
             action: "challenge" }, 10);
         }
         if (minsToday >= 120) {
@@ -7795,12 +7795,12 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
               '" id="rm-level-' + lv + '"' + (isCur || status === "gate" ? " open" : "") + ">" +
               "<summary>" +
               '<span class="rm-lvl-badge">' +
-              (status === "locked" ? icon("lock") : lv) + "</span>" +
+              (status === "locked" ? icon("lock") : lv) + "</span> " +
               '<span class="rm-lvl-main"><b>' + bdi(lv) + " \u00b7 " +
               esc(L(info.nameAr, info.nameEn)) +
-              "</b><small>" + esc(stateText) + "</small>" +
+              "</b> <small>" + esc(stateText) + "</small>" +
               '<span class="rm-bar"><span style="display:block;height:100%;border-radius:999px;background-image:linear-gradient(90deg,#2dd4bf,#8b5cf6);width:' +
-              (placementPassed(st, lv) ? 100 : Math.round(n / 6 * 100)) + '%"></span></span></span>' +
+              (placementPassed(st, lv) ? 100 : Math.round(n / 6 * 100)) + '%"></span></span></span> ' +
               '<span class="rm-lvl-count">' +
               (placementPassed(st, lv) ? L("عدّيته بالاختبار", "passed by test")
                 : status === "locked" ? L("مقفل", "locked")
@@ -7937,6 +7937,22 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
           listening: answeredIn("lesson-listening"),
           practice: answeredIn("lesson-practice")
         };
+        var evidence = {};
+        STEPS.forEach(function (s) {
+          if (s.id === "vocab") {
+            evidence[s.id] = counts.vocab.total > 0 &&
+              vocabSaved >= counts.vocab.total;
+          } else if (s.id === "speaking") evidence[s.id] = !!draft.speakingDone;
+          else if (s.id === "writing") evidence[s.id] = !!draft.writingDone;
+          else if (s.id === "revision") evidence[s.id] = quizDone || isDone;
+          else if (s.id === "unittest") evidence[s.id] = unitBest != null;
+          else if (s.id === "grammar") evidence[s.id] = !!rec[s.id] || isDone;
+          else {
+            var c = counts[s.id];
+            evidence[s.id] = !!rec[s.id] ||
+              (!!c && c.total > 0 && c.done >= c.total);
+          }
+        });
         var doneArr = STEPS.map(function (s) {
           if (isDone || rec[s.id]) return true;
           if (s.id === "vocab") {
@@ -7957,7 +7973,7 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
           });
         }
         var firstOpen = doneArr.indexOf(false);
-        return { done: doneArr, counts: counts, isDone: isDone,
+        return { done: doneArr, evidence: evidence, counts: counts, isDone: isDone,
           firstOpen: firstOpen === -1 ? STEPS.length - 1 : firstOpen,
           allDone: firstOpen === -1 };
       }
@@ -8156,7 +8172,8 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
               (locked ? ' aria-disabled="true"' : "") +
               (i === lessonUi.step ? ' aria-current="step"' : "") + ">" +
               '<span class="rm-s-num">' +
-              (stepDone[i] && i !== lessonUi.step ? icon("check")
+              ((prog.evidence ? prog.evidence[s.id] : stepDone[i]) &&
+               i !== lessonUi.step ? icon("check")
                 : locked ? icon("lock") : (i + 1)) + "</span>" +
               "<b>" + esc(L(s.ar, s.en)) + "</b>" +
               "</button></li>";
@@ -8695,7 +8712,19 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
           btn = document.createElement("button");
           btn.type = "button"; btn.id = "tp-fold-" + key; btn.className = "tp-fold";
           btn.addEventListener("click", function () {
-            folds[key] = !folds[key]; schedule();
+            folds[key] = !folds[key];
+            if (key === "path") {
+              document.body.classList.toggle("fx-path-details", folds[key]);
+            }
+            schedule();
+            if (folds[key]) {
+              /* Opening must be visible: bring the toggle (and the
+                 content right under it) into view instead of
+                 expanding silently below the fold. */
+              setTimeout(function () {
+                btn.scrollIntoView({ block: "start", behavior: "smooth" });
+              }, 80);
+            }
           });
         }
         if (btn.parentNode !== anchor.parentNode || btn.nextSibling !== anchor) {
@@ -8705,7 +8734,10 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
         setText(btn, (open ? L("إخفاء التفاصيل ▴", "Hide details ▴")
                            : (label || L("تفاصيل ▾", "Details ▾"))));
         btn.setAttribute("aria-expanded", open ? "true" : "false");
-        list.forEach(function (e) { e.classList.toggle("tp-hide", !open); });
+        list.forEach(function (e) {
+          e.classList.toggle("tp-hide", !open);
+          if (open) e.classList.remove("fx-hide");
+        });
       }
       function retry(fn, tries) {
         tries = tries || 0;
@@ -9006,7 +9038,7 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
             setText(sub, [mins, status].filter(Boolean).join(" · "));
           });
           var curriculum = document.getElementById("rm-curriculum");
-          var folded = others.concat([
+          var folded = secs.concat([
             tracks.querySelector(".tk-lens"), curriculum,
             document.getElementById("tm-levels"),
             document.getElementById("tk-levels-toggle")
@@ -9481,13 +9513,20 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
         var bySkill = (placement && placement.bySkill) || {};
         function pct(skill) {
           var v = bySkill[skill];
-          return v && v.total ? Math.round(v.correct / v.total * 100) : null;
+          /* Honest estimate: a tiny sample is shrunk toward the
+             middle, so 2/2 is never shown as a flat 100%. */
+          return v && v.total
+            ? (v.correct ? Math.min(95, Math.round(v.correct / (v.total + 1) * 100)) : 0)
+            : null;
         }
         var done = st.lessons.length;
         var speak = st.drafts.filter(function (d) { return d.speakingDone; }).length;
         var write = st.drafts.filter(function (d) { return d.writingDone; }).length;
         function draftPct(n) {
-          return done ? Math.min(100, Math.round(n / Math.max(1, done) * 100)) : null;
+          /* One speaking/writing lesson is evidence, not 100%. */
+          return done
+            ? (n ? Math.min(95, Math.round(n / (Math.max(1, done) + 1) * 100)) : 0)
+            : null;
         }
         function mistakeAdj(skillKey, base) {
           if (base == null) return null;
@@ -9556,7 +9595,7 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
                 reading: ["القراءة", "Reading"],
                 listening: ["الاستماع", "Listening"] }[k];
               return { ar: names[0], en: names[1],
-                v: v.total ? Math.round(v.correct / v.total * 100) : null };
+                v: v.total ? (v.correct ? Math.min(95, Math.round(v.correct / (v.total + 1) * 100)) : 0) : null };
             });
           diag = "<h3 style=\"margin-top:18px\">" +
             L("تقرير تحديد المستوى", "Placement diagnostic") + "</h3>" +
@@ -9574,8 +9613,8 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
         card.innerHTML =
           "<h3>" + L("مهاراتي", "My skills") + "</h3>" +
           '<p class="p1-sub">' +
-          L("تقدير من نشاطك الحقيقي: تحديد المستوى، الدروس، الغلطات والتكلم والكتابة.",
-            "Estimated from your real activity: placement, lessons, mistakes, speaking and writing.") +
+          L("تقدير من نشاطك الحقيقي، وبيتأكد كل ما نشاطك يزيد — درس واحد مش 100%.",
+            "Estimated from your real activity and firmer as you do more — one lesson is never 100%.") +
           (sk.weak && sk.strong && sk.weak.id !== sk.strong.id
             ? "<br>" + L("أقوى مهارة: ", "Strongest: ") + "<b>" +
               L(sk.strong.ar, sk.strong.en) + "</b> · " +
@@ -9594,12 +9633,12 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
           diag;
         var retest = card.querySelector("[data-p1-retest]");
         if (retest) retest.addEventListener("click", function () {
-          clickNav("الرئيسية", "Home");
+          clickNav("المسار", "Path");
           var tries = 0;
           (function attempt() {
             var btns = document.querySelectorAll("#root button");
             for (var i = 0; i < btns.length; i++) {
-              if (/ابدأ اختبار تحديد المستوى|Start the placement|أو اعرف مستواك|find your level/i
+              if (/ابدأ اختبار تحديد المستوى|إعادة اختبار تحديد المستوى|إعادة الاختبار|Start the placement|Retake the|أو اعرف مستواك|find your level/i
                     .test(btns[i].textContent) &&
                   !btns[i].closest("#p1-skills")) { btns[i].click(); return; }
             }
@@ -10315,13 +10354,18 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
         var bySkill = (placement && placement.bySkill) || {};
         function pct(k) {
           var v = bySkill[k];
-          return v && v.total ? Math.round(v.correct / v.total * 100) : null;
+          return v && v.total
+            ? (v.correct ? Math.min(95, Math.round(v.correct / (v.total + 1) * 100)) : 0)
+            : null;
         }
         var done = st.lessons.length;
         var speak = st.drafts.filter(function (d) { return d.speakingDone; }).length;
         var write = st.drafts.filter(function (d) { return d.writingDone; }).length;
         function draftPct(n) {
-          return done ? Math.min(100, Math.round(n / Math.max(1, done) * 100)) : null;
+          /* One speaking/writing lesson is evidence, not 100%. */
+          return done
+            ? (n ? Math.min(95, Math.round(n / (Math.max(1, done) + 1) * 100)) : 0)
+            : null;
         }
         function adj(key, base) {
           if (base == null) return null;
@@ -11522,8 +11566,8 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
           '<p class="p2-note">' + (backendOn
             ? L("المدرس موصول بباك إند آمن من إعدادات الإدارة، ولو الاتصال فشل أو الحد اليومي خلص بيقع للمحرك المحلي وبيقولك.",
                 "The tutor is connected to a secure backend from admin settings; if it fails or the daily limit ends, it falls back to the local engine and tells you.")
-            : L("المدرس بيشتغل دلوقتي من دروس المنصة وبياناتك داخل المتصفح. الربط المباشر بخدمة AI هيتم من باك إند آمن لما صاحب المنصة يضيفه من لوحة الإدارة — مفيش مفاتيح سرية في المتصفح أبدًا.",
-                "The tutor currently runs from the platform's lessons and your data in the browser. A live AI service connects through a secure backend the owner adds in the admin dashboard — secret keys never live in the browser.")) +
+            : L("المدرس بيشتغل دلوقتي من دروس المنصة وبياناتك داخل المتصفح.",
+                "The tutor currently runs from the platform's lessons and your data in the browser.")) +
           " " + (p2.chatSync === true
             ? L("حفظ المحادثة في حسابك شغال: آخر 40 رسالة بتتزامن لصفوفك بس في قاعدة البيانات، وتقدر تقفله وتمسحها من لوحة الإدارة.",
                 "Chat saving is on: your last 40 messages sync to your own database rows only; turn it off or erase them in the admin dashboard.")
@@ -11538,8 +11582,8 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
           });
         } else {
           addMsg("tutor", "<p>" + L(
-            "أهلًا بيك. مستواك " + ctx.level + " ودرسك الحالي «" + ctx.current.ar +
-              "» وقاعدته: <bdi>" + esc(ctx.current.grammar.tAr) + "</bdi>.",
+            'أهلًا بيك. مستواك <bdi dir="ltr">' + ctx.level + '</bdi> ودرسك الحالي «' + ctx.current.ar +
+              '» وقاعدته: <bdi dir="ltr">' + esc(ctx.current.grammar.tAr) + "</bdi>.",
             "Hello. Your level is " + ctx.level + " and your current lesson is \"" +
               ctx.current.en + "\" — grammar: " + ctx.current.grammar.tEn + ".") +
             "</p><p>" + L("اسألني عن أي نقطة مش واضحة، أو ابدأ بزرار من اللي تحت.",
@@ -11952,16 +11996,9 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
             "</p></div>" +
             '<section class="p2-card"><h3>' + L("مقفولة", "Locked") + "</h3>" +
             '<p class="p2-sub">' + L(
-              "فعّل وضع الإدارة على الجهاز ده عشان تفتح اللوحة. التفعيل محلي على جهازك بس والتعديلات بتتطبق على الجهاز ده — الحماية الحقيقية لبيانات الطلاب من صلاحيات Supabase RLS والباك إند، مش من الشاشة دي.",
-              "Enable admin mode on this device to open the dashboard. It is local to this device and edits apply here — real protection for student data comes from Supabase RLS policies and the backend, not this screen.") +
-            '</p><div class="p2-row">' +
-            '<button type="button" class="p2-btn" id="p2-admin-enable">' +
-            L("تفعيل وضع الإدارة على الجهاز ده", "Enable admin mode on this device") +
-            "</button></div></section>";
-          wrap.querySelector("#p2-admin-enable").onclick = function () {
-            var m = p2store(); m.adminFlag = true; saveP2(m);
-            renderAdmin(wrap);
-          };
+              "اللوحة بتفتح بس على جهاز صاحب المنصة اللي وضع الإدارة مفعّل عليه أصلًا. مفيش تفعيل ذاتي من هنا — وحماية بيانات الطلاب الحقيقية من صلاحيات Supabase RLS والباك إند.",
+              "The dashboard opens only on the owner's device where admin mode is already enabled. There is no self-service enablement here — real student-data protection comes from Supabase RLS policies and the backend.") +
+            "</p></section>";
           return;
         }
         var tabs = [
@@ -13500,6 +13537,9 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
         return b ? b.textContent : "";
       }
       function enhanceMore(main) {
+        /* Owner-only entry: shown only when admin mode was
+           already enabled on this device by the owner; learners
+           never see it and cannot self-enable it. */
         var sig = lang() + "|" + (isAdmin().local ? "local" : "locked");
         var card = document.getElementById("p2-more");
         if (!card) {
@@ -13511,20 +13551,24 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
         if (card.dataset.sig === sig) return;
         card.dataset.sig = sig;
         card.innerHTML =
-          "<h3>" + L("المدرس وخطة الأسبوع والإدارة", "Tutor, weekly plan & admin") + "</h3>" +
+          "<h3>" + (isAdmin().local
+            ? L("المدرس وخطة الأسبوع والإدارة", "Tutor, weekly plan & admin")
+            : L("المدرس وخطة الأسبوع", "Tutor and weekly plan")) + "</h3>" +
           '<div class="p2-entry">' +
           '<button type="button" data-p2-open="tutor">' + icon("chat") +
-          "<span><b>" + L("المدرس الذكي", "AI Tutor") + "</b><span>" +
+          "<span><b>" + L("المدرس الذكي", "AI Tutor") + "</b> <span>" +
           L("شرح وتصحيح ومحادثة واختبارات على مستواك", "Explanation, correction, conversation and quizzes at your level") +
           "</span></span></button>" +
           '<button type="button" data-p2-open="weekly">' + icon("calendar") +
-          "<span><b>" + L("خطة الأسبوع", "Weekly plan") + "</b><span>" +
+          "<span><b>" + L("خطة الأسبوع", "Weekly plan") + "</b> <span>" +
           L("أيامك السبعة وشهاداتك وإنجازاتك وسلسلتك", "Your seven days, certificates, achievements and streak") +
           "</span></span></button>" +
-          '<button type="button" data-p2-open="admin">' + icon("shield") +
-          "<span><b>" + L("لوحة الإدارة", "Admin dashboard") + "</b><span>" +
-          L("المحتوى والطلاب ودرجات النجاح — لصاحب المنصة", "Content, students and pass marks — for the platform owner") +
-          "</span></span></button></div>";
+          (isAdmin().local
+            ? '<button type="button" data-p2-open="admin">' + icon("shield") +
+              "<span><b>" + L("لوحة الإدارة", "Admin dashboard") + "</b> <span>" +
+              L("المحتوى والطلاب ودرجات النجاح — لصاحب المنصة", "Content, students and pass marks — for the platform owner") +
+              "</span></span></button>"
+            : "") + "</div>";
         card.querySelectorAll("[data-p2-open]").forEach(function (b) {
           b.onclick = function () { openPage(b.dataset.p2Open); };
         });
@@ -14902,7 +14946,7 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
         padding: 5px 12px;
       }
       #rm-lesson .rm-steps9 {
-        display: grid !important; grid-template-columns: repeat(5, 1fr);
+        display: grid !important; grid-template-columns: repeat(3, 1fr);
         gap: 8px; margin: 16px 0 10px; padding: 0; list-style: none;
       }
       @media (min-width: 720px) {
@@ -14914,10 +14958,10 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
         display: flex; flex-direction: column; align-items: center;
         justify-content: center; gap: 2px;
       }
-      #rm-lesson .rm-step9 b { display: none; }
-      #rm-lesson .rm-step9.now b {
-        display: block; font-size: .78rem; line-height: 1.25; font-weight: 900;
+      #rm-lesson .rm-step9 b {
+        display: block; font-size: .82rem; line-height: 1.3; font-weight: 800;
       }
+      #rm-lesson .rm-step9.now b { font-weight: 900; }
       #rm-lesson .rm-step9.now {
         border-color: #a78bfa; background: rgba(124, 58, 237, .2);
         box-shadow: 0 0 0 1.5px #a78bfa, 0 0 20px rgba(124, 58, 237, .45);
@@ -15287,13 +15331,18 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
           wrap.setAttribute("aria-label", L("مسارك خطوة بخطوة", "Your path step by step"));
         }
         /* the placement entry card sits above the journey */
-        var firstOk = main.firstChild === wrap ||
-          (main.firstChild && main.firstChild.id === "fx-placement" &&
-           wrap.previousSibling === main.firstChild);
-        if (wrap.parentNode !== main || !firstOk) {
-          var fxCard = document.getElementById("fx-placement");
-          if (fxCard && fxCard.parentNode === main) {
-            main.insertBefore(wrap, fxCard.nextSibling);
+        var prefixIds = ["fx-placement", "sq2-foundation-card"];
+        var node = main.firstChild, prefixOk = true;
+        while (node && node !== wrap) {
+          if (prefixIds.indexOf(node.id) === -1) { prefixOk = false; break; }
+          node = node.nextSibling;
+        }
+        var firstOk = wrap.parentNode === main && prefixOk && node === wrap;
+        if (!firstOk) {
+          var anchor = document.getElementById("sq2-foundation-card") ||
+            document.getElementById("fx-placement");
+          if (anchor && anchor.parentNode === main) {
+            main.insertBefore(wrap, anchor.nextSibling);
           } else {
             main.insertBefore(wrap, main.firstChild);
           }
@@ -15537,16 +15586,16 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
           "<h2>" + L("أدواتك", "Your tools") + "</h2>" +
           '<button type="button" class="st-more-row" data-st-go="dict">' +
           '<span class="st-more-ic">' + icon("book") + "</span><span><b>" +
-          L("قاموسي", "My dictionary") + "</b><small>" +
+          L("قاموسي", "My dictionary") + "</b> <small>" +
           L("كلماتك المحفوظة ومراجعتها قبل ما تنساها",
             "Your saved words and their reviews") +
           '</small></span><span class="st-more-go">' +
           (lang() === "ar" ? "‹" : "›") + "</span></button>" +
           '<button type="button" class="st-more-row" data-st-go="ch">' +
           '<span class="st-more-ic">' + icon("swords") + "</span><span><b>" +
-          L("التحديات", "Challenges") + "</b><small>" +
-          L("العب ضد صاحبك أو خصم عشوائي واكسب XP",
-            "Play a friend or a random opponent and earn XP") +
+          L("التحديات", "Challenges") + "</b> <small>" +
+          L("استخدم اللغة بجد: جمل وتسجيل واستماع — نقط على تحسّنك، مش سرعتك",
+            "Use the language for real: sentences, recording, listening — points for improvement, not speed") +
           '</small></span><span class="st-more-go">' +
           (lang() === "ar" ? "‹" : "›") + "</span></button>";
         main.insertBefore(box, main.firstChild);
@@ -15570,7 +15619,7 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
           var btns = document.querySelectorAll("#root button");
           for (var i = 0; i < btns.length; i++) {
             var t = btns[i].textContent || "";
-            if (/ابدأ اختبار تحديد المستوى|Start the placement test|ابدأ الاختبار/.test(t) &&
+            if (/ابدأ اختبار تحديد المستوى|إعادة اختبار تحديد المستوى|إعادة الاختبار|Start the placement test|Retake the (placement )?test|ابدأ الاختبار/.test(t) &&
                 !btns[i].closest("#sq2-overlay, #rm-today, #rm-path-top, #tp-home, #db-home, #sq2-foundation-card, #fx-placement")) return btns[i];
           }
           return null;
@@ -16274,28 +16323,28 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
         ["a1-l4","A1","روتيني اليومي","My Daily Routine","Present simple: I / you / we / they"],
         ["a1-l5","A1","الطعام والشراب","Food and Drink","a / an and like"],
         ["a1-l6","A1","أماكن في المدينة","Places in Town","There is / There are"],
-        ["a2-l1","A2","الأسبوع الماضي","Last Weekend","Past simple: regular and irregular"],
+        ["a2-l1","A2","عطلة نهاية الأسبوع الماضية","Last Weekend","Past simple: regular and irregular"],
         ["a2-l2","A2","خطط المستقبل","Future Plans","going to vs will"],
         ["a2-l3","A2","التسوق والملابس","Shopping and Clothes","Comparatives: bigger, cheaper, more expensive"],
         ["a2-l4","A2","السفر والمواصلات","Travel and Transport","Superlatives and must / have to"],
         ["a2-l5","A2","الصحة والنصيحة","Health and Advice","should for advice; present continuous"],
         ["a2-l6","A2","الطقس والكميات","Weather and Quantities","much / many / a lot of"],
         ["b1-l1","B1","تجارب الحياة","Life Experiences","Present perfect: ever, never, just, already, yet"],
-        ["b1-l2","B1","حكاية قصة","Telling a Story","Past continuous + past simple"],
+        ["b1-l2","B1","سرد قصة","Telling a Story","Past continuous + past simple"],
         ["b1-l3","B1","الآراء والنقاش","Opinions and Discussion","Zero and first conditionals"],
-        ["b1-l4","B1","الشغل والطموح","Work and Ambitions","Second conditional"],
-        ["b1-l5","B1","الأخبار والميديا","News and Media","Passive voice: present and past"],
+        ["b1-l4","B1","العمل والطموحات","Work and Ambitions","Second conditional"],
+        ["b1-l5","B1","الأخبار والإعلام","News and Media","Passive voice: present and past"],
         ["b1-l6","B1","بيئتنا","Our Environment","Relative clauses: who, which, that"],
         ["b2-l1","B2","بناء الحجة","Building an Argument","Concession: although, despite, in spite of"],
         ["b2-l2","B2","الإنجليزية الأكاديمية","Academic English","Third conditional"],
         ["b2-l3","B2","الاجتماعات والكلام المنقول","Meetings and Reported Speech","Reported speech"],
         ["b2-l4","B2","التكنولوجيا والمجتمع","Technology and Society","Impersonal passive: It is said that…"],
         ["b2-l5","B2","الكتابة الرسمية وغير الرسمية","Formal and Informal Writing","Register and polite forms"],
-        ["b2-l6","B2","العروض والمناقشات","Presentations and Debate","Future perfect and future continuous"],
-        ["c1-l1","C1","التحوط في الادعاءات الأكاديمية","Hedging Academic Claims","Hedging: may, tend to, appears to, is likely to"],
+        ["b2-l6","B2","العروض والمناظرات","Presentations and Debate","Future perfect and future continuous"],
+        ["c1-l1","C1","تخفيف الادعاءات الأكاديمية","Hedging Academic Claims","Hedging: may, tend to, appears to, is likely to"],
         ["c1-l2","C1","القراءة النقدية: التحيز والدليل","Reading Critically: Bias and Evidence","Reporting verbs: claim, argue, imply, acknowledge"],
         ["c1-l3","C1","التفاوض والإقناع","Negotiating and Persuading","Conditional concessions: provided that, as long as, were we to"],
-        ["c1-l4","C1","الاجتماعات: القرارات والاختلاف","Meetings: Decisions and Dissent","Diplomatic disagreement: I take your point, but…"],
+        ["c1-l4","C1","الاجتماعات: القرارات والاعتراض","Meetings: Decisions and Dissent","Diplomatic disagreement: I take your point, but…"],
         ["c1-l5","C1","القلب والتوكيد","Inversion and Emphasis","Inversion: Never have I…, Not only did…, Hardly had… when"],
         ["c1-l6","C1","الشرطيات المختلطة والندم","Mixed Conditionals and Regret","Mixed conditionals + wish / if only"],
         ["c2-l1","C2","التعبيرات الاصطلاحية ودلالات الكلمات","Idiom and Connotation","Connotation and collocation at C2"],
@@ -17084,27 +17133,51 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
       /* ---------- mastery gate: guided review, then retry ---------- */
       function openLessonById(id, stepIdx) {
         closeOverlay(false);
-        setTimeout(function () {
-          var btn = document.querySelector('.tk-lesson[data-lesson="' + id + '"]:not([disabled])') ||
+        if (stepIdx != null) {
+          document.documentElement.dataset.rmStep = String(stepIdx);
+        }
+        function findLessonBtn() {
+          var btn = document.querySelector(
+              '.tk-lesson[data-lesson="' + id + '"]:not([disabled])') ||
             document.querySelector('[data-st-lesson="' + id + '"]');
-          if (btn) { btn.click(); }
-          else {
-            var cards = document.querySelectorAll(".lesson-card");
-            for (var i = 0; i < cards.length; i++) {
-              var label = cards[i].getAttribute("aria-label") || "";
-              if ((label.indexOf(BY_ID[id].en) === 0 || label.indexOf(BY_ID[id].ar) !== -1) &&
-                  !cards[i].disabled) { cards[i].click(); break; }
+          if (btn) return btn;
+          var cards = document.querySelectorAll(".lesson-card");
+          for (var i = 0; i < cards.length; i++) {
+            var label = cards[i].getAttribute("aria-label") || "";
+            if ((label.indexOf(BY_ID[id].en) === 0 ||
+                 label.indexOf(BY_ID[id].ar) !== -1) &&
+                !cards[i].disabled) return cards[i];
+          }
+          return null;
+        }
+        function goStep() {
+          if (stepIdx == null) return;
+          var tries = 0;
+          (function attempt() {
+            var stepBtn = document.querySelector(
+              '#rm-lesson [data-rm-step="' + stepIdx + '"]');
+            if (stepBtn) { stepBtn.click(); return; }
+            if (++tries < 24) setTimeout(attempt, 250);
+          })();
+        }
+        setTimeout(function () {
+          var btn = findLessonBtn();
+          if (btn) { btn.click(); goStep(); window.scrollTo({ top: 0 }); return; }
+          /* The gate sheet can open from home, where no lesson
+             control exists: go to the path first, then open the
+             lesson itself — never drop the learner back home. */
+          var navBtns = document.querySelectorAll(".app-nav button");
+          for (var i = 0; i < navBtns.length; i++) {
+            if (/المسار|Path/.test(navBtns[i].textContent || "")) {
+              navBtns[i].click(); break;
             }
           }
-          if (stepIdx != null) {
-            var tries = 0;
-            (function goStep() {
-              var stepBtn = document.querySelector('#rm-lesson [data-rm-step="' + stepIdx + '"]');
-              if (stepBtn) { stepBtn.click(); return; }
-              if (++tries < 20) setTimeout(goStep, 250);
-            })();
-          }
-          window.scrollTo({ top: 0 });
+          var tries = 0;
+          (function retryOpen() {
+            var b = findLessonBtn();
+            if (b) { b.click(); goStep(); window.scrollTo({ top: 0 }); return; }
+            if (++tries < 24) setTimeout(retryOpen, 250);
+          })();
         }, 380);
       }
       function showMasteryGate(prevId, targetLabel) {
@@ -17119,10 +17192,12 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
             "<p>" + L("«" + targetLabel + "» بيفتح لما توصل 80% على الأقل إجمالًا و70% على الأقل في المهارة الأساسية. ده بيحميك من تراكم فجوات صغيرة تبوّظ اللي جاي.",
               "\"" + targetLabel + "\" unlocks at 80%+ overall and 70%+ in the core skill. This protects you from small gaps piling up.") + "</p>" +
             '<div class="sq2-skill"><div class="sq2-skill-head"><span>' + L("اختبار الدرس (أحسن نتيجة)", "Lesson quiz (best)") +
-            '</span><span dir="ltr">' + (m.best == null ? "—" : m.best + "%") + ' / 80%</span></div>' +
+            '</span><span>' + L("نتيجتك " + (m.best == null ? "—" : m.best + "%") + " · هدفك 80%",
+              "Your score " + (m.best == null ? "—" : m.best + "%") + " · goal 80%") + '</span></div>' +
             '<div class="sq2-bar"><div style="width:' + (m.best || 0) + '%"></div></div></div>' +
             '<div class="sq2-skill"><div class="sq2-skill-head"><span>' + L("المهارة الأساسية (تدريب وقراءة واستماع)", "Core skill (practice, reading, listening)") +
-            '</span><span dir="ltr">' + (m.core == null ? "—" : m.core + "%") + ' / 70%</span></div>' +
+            '</span><span>' + L("نتيجتك " + (m.core == null ? "—" : m.core + "%") + " · هدفك 70%",
+              "Your score " + (m.core == null ? "—" : m.core + "%") + " · goal 70%") + '</span></div>' +
             '<div class="sq2-bar"><div style="width:' + (m.core || 0) + '%"></div></div></div>' +
             (mistakes.length
               ? "<h3 style=\"margin-top:18px\">" + L("مراجعة موجهة: غلطاتك في الدرس ده", "Guided review: your mistakes in this lesson") + "</h3>" +
@@ -17333,19 +17408,23 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
         var card = document.getElementById("rm-lesson");
         if (!card) return;
         var crumbs = card.querySelector(".rm-crumbs");
-        if (!crumbs || crumbs.querySelector(".sq2-mastery-chip")) return;
+        if (!crumbs) return;
         var m = mastery(state(), lessonId);
-        var chip = document.createElement("span");
-        chip.className = "rm-chip sq2-mastery-chip";
-        chip.textContent = m.mastered
-          ? L("متقن: " + m.best + "% إجمالًا · " + m.core + "% أساسي",
-              "Mastered: " + m.best + "% overall · " + m.core + "% core")
+        var chip = crumbs.querySelector(".sq2-mastery-chip");
+        if (!chip) {
+          chip = document.createElement("span");
+          chip.className = "rm-chip sq2-mastery-chip";
+          crumbs.appendChild(chip);
+        }
+        var text = m.mastered
+          ? L("أتقنته ✓ نتيجتك " + m.best + "% إجمالًا · " + m.core + "% أساسي",
+              "Mastered ✓ your score " + m.best + "% overall · " + m.core + "% core")
           : m.finished
-            ? L("خلّصته: " + m.best + "% · الإتقان 80% و70% أساسي",
-                "Finished: " + m.best + "% · mastery needs 80% and 70% core")
-            : L("الإتقان: 80% إجمالًا و70% مهارة أساسية",
-                "Mastery: 80% overall and 70% core skill");
-        crumbs.appendChild(chip);
+            ? L("خلّصته بنتيجة " + m.best + "% · هدف الإتقان 80% و70% أساسي",
+                "Finished at " + m.best + "% · mastery goal 80% and 70% core")
+            : L("هدف الإتقان: 80% إجمالًا و70% مهارة أساسية",
+                "Mastery goal: 80% overall and 70% core skill");
+        if (chip.textContent !== text) chip.textContent = text;
       }
 
       /* hints before stuck + Socratic reveal on training questions */
@@ -17554,22 +17633,22 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
         var states = foundationState();
         var masteredCount = states.filter(function (s) { return s.mastered; }).length;
         return '<h3>' + L("ابدأ صح: 6 وحدات تأسيس A1", "Start right: 6 A1 foundation units") + "</h3>" +
-          "<p>" + L("دي أول 6 وحدات في طريقك بالترتيب، قبل دروس A1 الستة على المسار: تحية وتعريف، ضمائر وbe، أسئلة بسيطة، ملكية وعيلة، روتين يومي، أكل ومطعم — بعلاج غلطات العرب في ترتيب الجملة وbe وa/an/the وأصوات p/b وv/f وth. كل درس A1 على المسار بيفتح بعد إتقان وحدة التأسيس اللي قبله. أتقنت " +
-            masteredCount + " من 6. كل وحدة بتفتح اللي بعدها بالإتقان (80% و70% أساسي).",
+          "<p>" + L('دي أول 6 وحدات في طريقك بالترتيب، قبل دروس <bdi dir="ltr">A1</bdi> الستة على المسار: تحية وتعريف، ضمائر وفعل <bdi dir="ltr">be</bdi>، أسئلة بسيطة، ملكية وعيلة، روتين يومي، أكل ومطعم — بعلاج غلطات العرب في ترتيب الجملة وفعل <bdi dir="ltr">be</bdi> وأدوات <bdi dir="ltr">a/an/the</bdi> وأصوات <bdi dir="ltr">p/b</bdi> و<bdi dir="ltr">v/f</bdi> و<bdi dir="ltr">th</bdi>. كل درس <bdi dir="ltr">A1</bdi> على المسار بيفتح بعد إتقان وحدة التأسيس اللي قبله. أتقنت ' +
+            masteredCount + ' من 6. كل وحدة بتفتح اللي بعدها بالإتقان (<bdi dir="ltr">80%</bdi> و<bdi dir="ltr">70%</bdi> أساسي).', 
             "Greetings, pronouns and be, simple questions, possessives and family, daily routine, food and restaurant — treating Arabic-speaker errors in word order, be, a/an/the, and p/b, v/f, th sounds. Mastered " +
             masteredCount + " of 6. Each unit unlocks the next by mastery (80% and 70% core).") + "</p>" +
           '<div class="sq2-units">' + states.map(function (s) {
             var status = s.mastered
-              ? L("متقنة" + (s.best != null ? " · " + s.best + "%" : ""), "Mastered" + (s.best != null ? " · " + s.best + "%" : ""))
+              ? L("أتقنتها ✓" + (s.best != null ? " · نتيجتك " + s.best + "%" : ""), "Mastered ✓" + (s.best != null ? " · your score " + s.best + "%" : ""))
               : s.finished
-                ? L("خلّصتها" + (s.best != null ? " · " + s.best + "%" : "") + " · لسه الإتقان", "Finished" + (s.best != null ? " · " + s.best + "%" : "") + " · mastery ahead")
+                ? L("خلّصتها" + (s.best != null ? " · نتيجتك " + s.best + "%" : "") + " · هدف الإتقان 80%", "Finished" + (s.best != null ? " · your score " + s.best + "%" : "") + " · mastery goal 80%")
                 : s.unlocked ? L("مفتوحة · ابدأ دلوقتي", "Open · start now")
                 : L("مقفلة · أتقن اللي قبلها الأول", "Locked · master the previous unit first");
             return '<button type="button" class="sq2-unit' +
               (s.mastered ? " mastered" : "") + (!s.unlocked ? " locked" : "") +
               '" data-sq2-foundation="' + s.unit.id + '">' +
-              '<span class="sq2-num">' + (s.mastered ? "✓" : (s.idx + 1)) + "</span>" +
-              "<span><b>" + esc(lang() === "ar" ? s.unit.ar : s.unit.en) + "</b>" +
+              '<span class="sq2-num">' + (s.mastered ? "✓" : (s.idx + 1)) + "</span> " +
+              "<span><b>" + esc(lang() === "ar" ? s.unit.ar : s.unit.en) + "</b> " +
               "<small>" + esc(s.unit.goal) + "<br>" + esc(status) + "</small></span></button>";
           }).join("") + "</div>";
       }
@@ -17652,10 +17731,18 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
             fCard = document.createElement("section");
             fCard.id = "sq2-foundation-card"; fCard.className = "sq2-card";
           }
-          if (fCard.parentNode !== main) {
-            var anchor = main.querySelector("#st-path, #db-home, #tp-home, #rm-path-top");
-            if (anchor && anchor.nextSibling) main.insertBefore(fCard, anchor.nextSibling);
-            else main.appendChild(fCard);
+          var placeCard = document.getElementById("fx-placement");
+          var journey = document.getElementById("st-path");
+          if (placeCard && placeCard.parentNode === main) {
+            if (fCard.previousSibling !== placeCard) {
+              main.insertBefore(fCard, placeCard.nextSibling);
+            }
+          } else if (journey && journey.parentNode === main) {
+            if (fCard.nextSibling !== journey) {
+              main.insertBefore(fCard, journey);
+            }
+          } else if (fCard.parentNode !== main) {
+            main.insertBefore(fCard, main.firstChild);
           }
           var pastA1 = placementPassed(st, "A1");
           var sig = lang() + "|" + (pastA1 ? "past|" : "") +
@@ -17743,9 +17830,9 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
           if (!label) return;
           var badge = label.querySelector(".sq2-badge");
           var text = m.mastered
-            ? L("متقن " + (m.best != null ? m.best + "%" : ""), "Mastered " + (m.best != null ? m.best + "%" : ""))
+            ? L("أتقنته ✓" + (m.best != null ? " · نتيجتك " + m.best + "%" : ""), "Mastered ✓" + (m.best != null ? " · your score " + m.best + "%" : ""))
             : m.finished
-              ? L("خلّصته " + m.best + "% · لسه الإتقان", "Finished " + m.best + "% · mastery ahead")
+              ? L("خلّصته · نتيجتك " + m.best + "% · هدف الإتقان 80%", "Finished · your score " + m.best + "% · mastery goal 80%")
               : (BY_ID[id].lv === "A1" && !placementPassed(st, "A1") &&
                  !foundationState()[BY_ID[id].idx].mastered)
                 ? L("بعد وحدة التأسيس " + (BY_ID[id].idx + 1), "After foundation unit " + (BY_ID[id].idx + 1))
@@ -17779,7 +17866,14 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
         if (!page || page.hidden) return;
         var wrap = page.querySelector(".p2-wrap");
         if (!wrap || !/المدرس الذكي|AI Tutor/.test(page.textContent.slice(0, 400))) return;
-        if (document.getElementById("sq2-tutor-card")) return;
+        var existingCard = document.getElementById("sq2-tutor-card");
+        if (existingCard) {
+          if (existingCard.parentNode === wrap &&
+              wrap.lastElementChild !== existingCard) {
+            wrap.appendChild(existingCard);
+          }
+          return;
+        }
         var card = document.createElement("section");
         card.id = "sq2-tutor-card"; card.className = "sq2-card";
         card.innerHTML = "<h3>" + L("تدريب سقراطي: المدرس يلمّح ويسأل، ما يحلّش على طول",
@@ -17789,14 +17883,9 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
           '<div data-sq2-tutor-q></div>' +
           '<div class="sq2-row"><button type="button" class="sq2-btn ghost" data-sq2-tutor-next="1">' +
           L("سؤال تدريبي تاني", "Another training question") + "</button></div>";
-        var head = wrap.querySelector(":scope > .p2-hero, :scope > .p2-head, :scope > header");
-        if (head && head.parentNode === wrap) {
-          wrap.insertBefore(card, head.nextSibling);
-        } else if (wrap.children[1]) {
-          wrap.insertBefore(card, wrap.children[1]);
-        } else {
-          wrap.appendChild(card);
-        }
+        /* Greeting/title + quick-start chips first; the Socratic
+           training card comes after the chat, never before it. */
+        wrap.appendChild(card);
         function showQ() {
           var qs = tutorQuestions(state());
           var q = qs[tutorQIndex % qs.length];
@@ -18079,8 +18168,8 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
           '<div class="sq2-units">' + LANG_TASKS.map(function (t, i) {
             var best = ch.best[t.id];
             return '<button type="button" class="sq2-unit" data-sq2-task="' + t.id + '">' +
-              '<span class="sq2-num">' + (i + 1) + "</span><span><b>" +
-              esc(L(t.ar, t.en)) + "</b><small>" + esc(L(t.descAr, t.descEn)) +
+              '<span class="sq2-num">' + (i + 1) + "</span> <span><b>" +
+              esc(L(t.ar, t.en)) + "</b> <small>" + esc(L(t.descAr, t.descEn)) +
               (best != null ? "<br>" + L("أحسن نتيجة ليك: " + best + "%", "Your best: " + best + "%") : "") +
               "</small></span></button>";
           }).join("") + "</div>";
@@ -18181,6 +18270,7 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
     .sq2-badge:empty, .st-label span:empty { display: none !important; }
     /* the old tracks list under the journey was a second mini-path */
     body.st-path-on #tk-tracks { display: none !important; }
+    body.st-path-on.fx-path-details #tk-tracks { display: block !important; }
     /* duplicated counts/continue card in More */
     #rm-more { display: none !important; }
 
@@ -18404,8 +18494,10 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
             "</button>";
         }
         var path = document.getElementById("st-path");
-        if (card.parentNode !== main || card.nextSibling !== path) {
-          main.insertBefore(card, path);
+        var found = document.getElementById("sq2-foundation-card");
+        var before = (found && found.parentNode === main) ? found : path;
+        if (card.parentNode !== main || card.nextSibling !== before) {
+          main.insertBefore(card, before);
         }
         /* hide the old buried placement card after C2 */
         main.querySelectorAll(":scope > section, :scope > div").forEach(
@@ -18439,7 +18531,7 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
         labelBefore("fx-group-settings", account,
           L("حساب وإعدادات", "Account and settings"));
         labelBefore("fx-group-content", document.getElementById("p2-more"),
-          L("محتوى وإدارة", "Content and admin"));
+          L("أدوات التعلم", "Learning tools"));
       }
 
       /* ---------- dictionary count, explained once ---------- */
@@ -18535,7 +18627,19 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
             .replace(/\b(20\d\d-\d\d-\d\d)\b/g, function (m) {
               return arabicDate(m);
             })
-            .replace(/(نهاية|المستوى|مستوى)([A-C][12])/g, "$1 $2");
+            /* Arabic word glued to a level code: نهايةA1, المستوىA2 */
+            .replace(/(نهاية|المستوى|مستوى|مستواك|تأسيس|الدرس|درس|الوحدة|وحدة|بعد|قبل|من|في|إلى|على|عن|مع|لـ)([A-C][12])\b/g, "$1 $2")
+            .replace(/\b([A-C][12])([\u0600-\u06FF])/g, "$1 $2")
+            /* colon label glued to a Latin answer: إجابتك:going */
+            .replace(/(إجابتك|الصح|ليه|اخترت|المستوى|مستواك|النتيجة|هدفك|نتيجتك):(?=[A-Za-z0-9])/g, "$1: ")
+            /* XP gloss glued: 84 XP(نقط */
+            .replace(/(\d+)\s*XP\(/g, "$1 XP (")
+            .replace(/XP\(نقط/g, "XP (نقط")
+            /* percent glued to Arabic on either side */
+            .replace(/(\d+)%([\u0600-\u06FF])/g, "$1% $2")
+            .replace(/([\u0600-\u06FF])(\d+)%/g, "$1 $2%")
+            /* Arabic glued to a Latin word after a space-less join */
+            .replace(/([\u0600-\u06FF])(XP)\b/g, "$1 $2");
           if (done != null) {
             next = next.replace(/خلّصت (\d+) من 36 درس/g, function (m, num) {
               return "خلّصت " + done + " من 36 درس";
@@ -18620,6 +18724,213 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
             }, 60);
           }
         }, true);
+      }
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", init);
+      } else init();
+    })();
+    </script>
+    <style id="fx2-layer">
+    /* ===== Second-review fixes =====
+       One screen owns the page: the screen underneath an overlay
+       is inert and hidden from assistive tech, back buttons exist
+       where the nav has no tab, and the tutor ask button lives
+       inside the lesson instead of floating over its content. */
+    .fx2-back {
+      display: inline-flex; align-items: center; gap: 6px;
+      min-height: 48px; padding: 10px 18px; margin: 0 0 12px;
+      border-radius: 14px; cursor: pointer; font-family: inherit;
+      font-weight: 900; font-size: 1rem; color: var(--text);
+      background: var(--surface);
+      border: 1px solid rgba(167, 139, 250, .45);
+    }
+    #ch-page .fx2-back { margin: 14px 14px 0; }
+    /* ask-the-tutor: inline in the lesson card, never covering */
+    #rm-lesson #p2-ask {
+      position: static !important; display: block;
+      width: 100%; min-height: 52px; margin-top: 14px;
+      border-radius: 16px; font-family: inherit; font-weight: 900;
+      font-size: 1.02rem; cursor: pointer; color: #fff; border: 0;
+      background: linear-gradient(120deg, #7c3aed, #2563eb);
+      box-shadow: none;
+    }
+    #rm-lesson #p2-ask[hidden] { display: none !important; }
+    /* progress bar sits clear under the labelled step grid */
+    #rm-lesson .st-stepbar { margin-top: 12px; clear: both; }
+    /* bidi breathing room for isolated Latin runs in Arabic lines */
+    .st-label b bdi, .sq2-badge, .db-chip-stat { unicode-bidi: isolate; }
+    .p2-entry button b, .st-more-row b { margin-inline-end: .35em; }
+    </style>
+    <script>
+    /* ===== Second-review fixes =====
+       1) Structural overlap: while the tutor / challenges / a
+          sheet overlay is open, the screen underneath is inert
+          and aria-hidden, so it cannot be tabbed to, read out, or
+          tapped through — screens replace, never stack.
+       2) Back buttons in challenges and the dictionary (neither
+          has a phone nav tab), returning to More from the top.
+       3) «اسأل المدرس» moves inside the lesson card.
+       4) Review mistakes render once: the app's own mistakes
+          section is hidden when the detailed card is present.
+       5) Returning (close / leave / back) starts at the top. */
+    (function () {
+      "use strict";
+      function lang() { return document.documentElement.lang === "en" ? "en" : "ar"; }
+      function L(ar, en) { return lang() === "ar" ? ar : en; }
+      function mainEl() {
+        return document.querySelector(
+          "#root div.mx-auto.w-full.max-w-5xl, #root div.mx-auto.w-full.max-w-3xl, #root main");
+      }
+      function visible(el) {
+        return !!el && !el.hidden &&
+          getComputedStyle(el).display !== "none";
+      }
+      function tabLabel() {
+        var b = document.querySelector('.app-nav button[aria-current="page"]');
+        return b ? (b.getAttribute("aria-label") || b.textContent || "").trim() : "";
+      }
+      function clickNav(ar, en) {
+        var btns = document.querySelectorAll(".app-nav button");
+        for (var i = 0; i < btns.length; i++) {
+          var t = (btns[i].getAttribute("aria-label") || "") + " " +
+            btns[i].textContent;
+          if (t.indexOf(ar) !== -1 || t.indexOf(en) !== -1) {
+            btns[i].click(); return true;
+          }
+        }
+        return false;
+      }
+      function toTop() {
+        window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+        document.documentElement.scrollTop = 0;
+        document.body.scrollTop = 0;
+      }
+
+      /* ---------- 1) one screen owns the page ---------- */
+      function setInert(el, on) {
+        if (!el) return;
+        if (on) {
+          if (!el.hasAttribute("inert")) el.setAttribute("inert", "");
+          if (el.getAttribute("aria-hidden") !== "true") {
+            el.setAttribute("aria-hidden", "true");
+          }
+        } else {
+          if (el.hasAttribute("inert")) el.removeAttribute("inert");
+          if (el.getAttribute("aria-hidden") === "true") {
+            el.removeAttribute("aria-hidden");
+          }
+        }
+      }
+      function ownScreen() {
+        var p2 = document.getElementById("p2-page");
+        var ch = document.getElementById("ch-page");
+        var ov = document.getElementById("sq2-overlay");
+        var ovOpen = visible(ov);
+        var p2Open = visible(p2);
+        var chOpen = visible(ch);
+        /* the app screen underneath any overlay is out of reach */
+        setInert(mainEl(), ovOpen || p2Open || chOpen);
+        /* a sheet over the tutor/challenges owns those too */
+        setInert(p2, ovOpen && p2Open);
+        setInert(ch, ovOpen && chOpen);
+      }
+
+      /* ---------- 2) back buttons ---------- */
+      function backButton(id) {
+        var b = document.getElementById(id);
+        if (b) return b;
+        b = document.createElement("button");
+        b.type = "button"; b.id = id; b.className = "fx2-back";
+        b.textContent = L("→ رجوع للمزيد", "← Back to More");
+        b.addEventListener("click", function () {
+          clickNav("المزيد", "More");
+          setTimeout(toTop, 80);
+          setTimeout(toTop, 400);
+        });
+        return b;
+      }
+      function backButtons(main) {
+        var ch = document.getElementById("ch-page");
+        if (ch && visible(ch) && !document.getElementById("fx2-back-ch")) {
+          ch.insertBefore(backButton("fx2-back-ch"), ch.firstChild);
+        }
+        if (!main) return;
+        var head = main.querySelector("h1, h2");
+        var inDict = head && /قاموسي|My dictionary/.test(head.textContent) &&
+          /قاموسي|Dictionary/.test(tabLabel());
+        var existing = document.getElementById("fx2-back-dict");
+        if (inDict && !existing) {
+          main.insertBefore(backButton("fx2-back-dict"), main.firstChild);
+        } else if (!inDict && existing) {
+          existing.remove();
+        }
+      }
+
+      /* ---------- 3) ask-the-tutor inside the lesson ---------- */
+      function askInline(main) {
+        var ask = document.getElementById("p2-ask");
+        if (!ask || !main) return;
+        var card = document.getElementById("rm-lesson");
+        var inLesson = !!main.querySelector(".lesson-sections");
+        if (inLesson && card && ask.parentNode !== card) {
+          card.appendChild(ask);
+        }
+      }
+
+      /* ---------- 4) mistakes once on the review screen ---------- */
+      function mistakesOnce(main) {
+        if (!main || !/المراجعة|Revision/.test(tabLabel())) return;
+        if (!document.getElementById("p1-mistakes")) return;
+        main.querySelectorAll(":scope > section").forEach(function (sec) {
+          if (sec.id === "p1-mistakes") return;
+          var h = sec.querySelector("h2, h3");
+          var t = h ? h.textContent : "";
+          if (/^غلطاتي|^أخطائي|My mistakes/.test(t.trim()) ||
+              /غلطاتك تحت/.test(sec.textContent || "")) {
+            sec.classList.add("fx-hide");
+            sec.setAttribute("aria-hidden", "true");
+          }
+        });
+      }
+
+      /* ---------- 5) returning starts at the top ---------- */
+      document.addEventListener("click", function (e) {
+        var b = e.target.closest && e.target.closest("button");
+        if (!b) return;
+        var t = (b.getAttribute("aria-label") || b.textContent || "").trim();
+        if (/^(إغلاق|أخرج|رجوع|عودة|Close|Leave|Back)\b/.test(t) ||
+            /رجوع للمسار|Back to (the )?path/.test(t)) {
+          setTimeout(toTop, 120);
+          setTimeout(toTop, 450);
+          setTimeout(toTop, 900);
+        }
+      }, true);
+
+      var queued = false;
+      function enhance() {
+        try {
+          ownScreen();
+          var main = mainEl();
+          backButtons(main);
+          askInline(main);
+          mistakesOnce(main);
+        } catch (e) { /* never break the app */ }
+      }
+      function schedule() {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(function () {
+          queued = false;
+          enhance();
+        });
+      }
+      function init() {
+        schedule();
+        new MutationObserver(schedule).observe(document.body, {
+          childList: true, subtree: true, attributes: true,
+          attributeFilter: ["hidden", "aria-current", "class"]
+        });
+        setInterval(schedule, 1200);
       }
       if (document.readyState === "loading") {
         document.addEventListener("DOMContentLoaded", init);
