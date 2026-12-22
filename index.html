@@ -7,7 +7,7 @@
     <meta name="theme-color" content="#05060f" />
     <meta
       name="description"
-      content="منصة عربية لتعليم الإنجليزية من A1 إلى B2: اختبار تحديد مستوى، 24 درسًا، قاموس بمراجعة ترجعلك قبل ما تنسى، تتبع أخطاء، وحسابات ومزامنة عبر Supabase."
+      content="اتعلم English بخط واحد واضح من A1 لـB2: 24 درسًا في 4 مستويات."
     />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234c1d95'/%3E%3Cpath d='M18 14h24a6 6 0 0 1 6 6v30H24a6 6 0 0 1-6-6z' fill='white'/%3E%3Cpath d='M24 24h16M24 33h16M24 42h10' stroke='%236d28d9' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E" />
     <title>منصة تعليم English A1–B2 للويب</title>
@@ -1978,8 +1978,7 @@
     <div id="root">
       <main style="max-width:42rem;margin:0 auto;padding:4rem 1rem;text-align:center;font-family:Tahoma,system-ui,sans-serif">
         <p style="margin:0" aria-hidden="true"><svg width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="1.4" stroke-linecap="round"><circle cx="12" cy="12" r="5.6" fill="rgba(124,58,237,.25)"/><ellipse cx="12" cy="12" rx="10.4" ry="3.9" transform="rotate(-16 12 12)"/></svg></p>
-        <p><strong>جارٍ تحميل منصة تعليم English A1–B2…</strong></p>
-        <p dir="ltr">Loading the English A1–B2 learning platform…</p>
+        <p><strong>لحظة… بنجهز درسك</strong></p>
       </main>
     </div>
     <noscript>
@@ -7787,6 +7786,835 @@ ${r.correct}`)),i=new Map;for(let r of t.quizzes){let l=`${r.quiz_id}:${r.score}
         observer.observe(document.body, { childList: true, subtree: true });
         /* Quiz/lesson completion returns to a page whose DOM may not
            mutate enough; a light check keeps the roadmap honest. */
+        setInterval(schedule, 1500);
+      }
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", init);
+      } else init();
+    })();
+    </script>
+    <style id="tp-layer">
+      /* ===== Ten-persona layer: one goal, half the words =====
+         Minimal cosmic surfaces, one big action per screen, every
+         secondary block behind a single «تفاصيل» toggle. */
+      .tp-hide { display: none !important; }
+      .tp-card {
+        position: relative; overflow: hidden;
+        border: 1px solid rgba(167,139,250,.35); border-radius: 26px;
+        padding: clamp(22px, 5vw, 38px);
+        background:
+          radial-gradient(420px 220px at 85% -10%, rgba(139,92,246,.38), transparent 65%),
+          radial-gradient(360px 200px at 5% 115%, rgba(45,212,191,.18), transparent 65%),
+          linear-gradient(150deg, rgba(76,29,149,.55), rgba(10,18,38,.92) 62%);
+        box-shadow: 0 18px 50px rgba(0,0,0,.35), 0 0 0 1px rgba(255,255,255,.03) inset;
+        color: #f4f1ff; margin-bottom: 14px;
+      }
+      [data-theme="light"] .tp-card {
+        background:
+          radial-gradient(420px 220px at 85% -10%, rgba(139,92,246,.22), transparent 65%),
+          linear-gradient(150deg, #efe9ff, #ffffff 65%);
+        color: #241243; border-color: rgba(109,40,217,.28);
+        box-shadow: 0 14px 36px rgba(76,29,149,.14);
+      }
+      .tp-card h1, .tp-card h2 {
+        font-size: clamp(1.55rem, 6vw, 2.35rem); line-height: 1.35;
+        font-weight: 900; margin: 0 0 8px; letter-spacing: 0;
+      }
+      .tp-line { font-size: 1.02rem; line-height: 1.8; opacity: .92; margin: 0 0 18px; }
+      .tp-line bdi { unicode-bidi: isolate; }
+      .tp-proof { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
+      .tp-proof span {
+        border: 1px solid rgba(167,139,250,.45); border-radius: 999px;
+        padding: 5px 13px; font-size: .9rem; font-weight: 700;
+        background: rgba(139,92,246,.14);
+      }
+      .tp-primary {
+        display: flex; align-items: center; justify-content: center; gap: 10px;
+        width: 100%; min-height: 60px; border: 0; border-radius: 18px;
+        padding: 14px 22px; cursor: pointer;
+        font-size: 1.14rem; font-weight: 900; color: #fff;
+        background: linear-gradient(120deg, #7c3aed, #2563eb 130%);
+        box-shadow: 0 10px 30px rgba(124,58,237,.45);
+      }
+      .tp-primary:active { transform: translateY(1px); }
+      .tp-secondary {
+        display: block; margin: 12px auto 0; background: none; border: 0;
+        color: inherit; opacity: .85; font-weight: 700; cursor: pointer;
+        min-height: 44px; padding: 8px 14px; text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+      .tp-guest-done {
+        margin-top: 16px; border: 1px solid rgba(45,212,191,.5);
+        background: rgba(45,212,191,.12); border-radius: 18px; padding: 16px;
+      }
+      .tp-guest-done p { margin: 0 0 12px; line-height: 1.75; font-weight: 700; }
+      .tp-guest-done .tp-row { display: flex; gap: 10px; flex-wrap: wrap; }
+      .tp-guest-done button {
+        flex: 1 1 130px; min-height: 50px; border-radius: 14px; cursor: pointer;
+        font-weight: 900; border: 1px solid rgba(167,139,250,.55);
+        background: rgba(124,58,237,.85); color: #fff;
+      }
+      .tp-guest-done button.ghost { background: transparent; color: inherit; }
+      .tp-fold {
+        display: flex; align-items: center; justify-content: center; gap: 8px;
+        width: 100%; min-height: 52px; margin: 4px 0 14px; cursor: pointer;
+        border-radius: 16px; font-weight: 800; font-size: .98rem;
+        color: var(--text); background: var(--surface);
+        border: 1px solid var(--border);
+      }
+      .tp-fold[aria-expanded="true"] { border-color: var(--accent); color: var(--accent); }
+      /* Short visual path: glowing nodes, no paragraphs */
+      #rm-path-top .rm-head p { display: none; }
+      #rm-path-top .rm-journey { margin-top: 14px; }
+      .tk-lesson-en, .tk-unit-meta, .tk-lens-note { display: none !important; }
+      .tk-lvl-sec .tk-bar { margin-top: 8px; }
+      /* Lesson: one compact 9-step line */
+      #rm-lesson .rm-steps9 {
+        display: grid !important; grid-template-columns: repeat(9, 1fr);
+        gap: 6px; margin: 14px 0 8px; padding: 0; list-style: none;
+      }
+      #rm-lesson .rm-steps9 li { min-width: 0; }
+      #rm-lesson .rm-step9 {
+        width: 100%; min-width: 0; min-height: 48px; padding: 6px 1px; border-radius: 14px;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      }
+      #rm-lesson .rm-step9 b { display: none; }
+      #rm-lesson .rm-step9.now b {
+        display: block; font-size: .62rem; line-height: 1.2; font-weight: 800;
+      }
+      #rm-lesson .rm-step9.now {
+        box-shadow: 0 0 0 2px rgba(167,139,250,.75), 0 0 22px rgba(139,92,246,.55);
+      }
+      #rm-lesson .rm-step-note { font-size: .95rem; line-height: 1.7; margin: 6px 0 0; }
+      .tp-situation {
+        border: 1px solid rgba(45,212,191,.4); border-radius: 20px;
+        padding: 18px; margin: 0 0 14px;
+        background: linear-gradient(150deg, rgba(45,212,191,.13), rgba(124,58,237,.12));
+      }
+      .tp-situation h3 { margin: 0 0 8px; font-size: 1.08rem; font-weight: 900; }
+      .tp-situation p { margin: 0 0 12px; line-height: 1.85; }
+      .tp-situation ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+      .tp-situation li {
+        border-radius: 12px; padding: 10px 14px; font-weight: 700;
+        background: var(--surface); border: 1px solid var(--border);
+      }
+      /* Instant reward */
+      .tp-toast {
+        position: fixed; inset-inline: 16px; z-index: 90;
+        bottom: calc(84px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        margin-inline: auto; max-width: 430px; text-align: center;
+        padding: 14px 18px; border-radius: 16px; font-weight: 900;
+        color: #fff; background: linear-gradient(120deg, #059669, #2563eb);
+        box-shadow: 0 14px 36px rgba(0,0,0,.4);
+        opacity: 0; transform: translateY(12px); pointer-events: none;
+        transition: opacity .25s ease, transform .25s ease;
+      }
+      .tp-toast.show { opacity: 1; transform: none; }
+      /* Lighter rendering for below-the-fold cards */
+      main > section, #ch-page .ch-card { content-visibility: auto; contain-intrinsic-size: auto 320px; }
+      #rm-today, #rm-curriculum, #tk-tracks, .tp-card, .tp-situation {
+        content-visibility: visible; contain-intrinsic-size: none;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .tp-toast { transition: none; }
+        .tp-primary:active { transform: none; }
+      }
+    </style>
+    <script>
+    /* ===== Ten-persona fixes =====
+       One-goal screens, ~half the words, simple Arabic UI, consistent
+       24/6 numbers, short visual path, use-first lessons, primary
+       action first, guest tries lesson 1 before any account prompt,
+       one-line loading, landing that sells the result. All original
+       controls, lesson ids, locking, placement, roadmap, plan,
+       dictionary/SRS, mistakes, challenges and Supabase sync stay. */
+    (function () {
+      "use strict";
+      var folds = {};
+      var prevXp = null, prevDone = null, toastTimer = null;
+      var guestPromptShown = false;
+
+      function lang() { return document.documentElement.lang === "en" ? "en" : "ar"; }
+      function L(ar, en) { return lang() === "ar" ? ar : en; }
+      function esc(s) {
+        return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+        });
+      }
+      function state() {
+        var s = null;
+        try { s = JSON.parse(localStorage.getItem("english-a1-b2-learner-state-v1") || "null"); }
+        catch (e) { s = null; }
+        s = s && typeof s === "object" ? s : {};
+        return {
+          profile: s.profile || {},
+          lessons: Array.isArray(s.lessons) ? s.lessons : [],
+          words: Array.isArray(s.words) ? s.words : [],
+          mistakes: Array.isArray(s.mistakes) ? s.mistakes : []
+        };
+      }
+      function signedIn() {
+        try {
+          var raw = localStorage.getItem("english-platform-supabase-session");
+          if (!raw) return false;
+          var s = JSON.parse(raw);
+          return !!(s && (s.accessToken || s.access_token || s.user));
+        } catch (e) { return false; }
+      }
+      function mainEl() {
+        return document.querySelector(
+          "#root div.mx-auto.w-full.max-w-5xl, #root div.mx-auto.w-full.max-w-3xl, #root main");
+      }
+      function tabLabel() {
+        var b = document.querySelector('.app-nav button[aria-current="page"]');
+        return b ? b.textContent : "";
+      }
+      function clickNav(ar, en) {
+        var btns = document.querySelectorAll(".app-nav .nav-btn");
+        for (var i = 0; i < btns.length; i++) {
+          if (btns[i].textContent.indexOf(ar) !== -1 ||
+              btns[i].textContent.indexOf(en) !== -1) { btns[i].click(); return true; }
+        }
+        return false;
+      }
+      function setText(el, txt) {
+        if (el && el.textContent !== txt) el.textContent = txt;
+      }
+      function toast(msg) {
+        var t = document.getElementById("tp-toast");
+        if (!t) {
+          t = document.createElement("div");
+          t.id = "tp-toast"; t.className = "tp-toast";
+          t.setAttribute("role", "status");
+          document.body.appendChild(t);
+        }
+        t.textContent = msg;
+        t.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { t.classList.remove("show"); }, 2600);
+      }
+      /* One «تفاصيل» toggle folding a set of secondary blocks. */
+      function fold(key, anchor, elements, label) {
+        var list = elements.filter(function (e) { return e && e.isConnected; });
+        if (!anchor || !list.length) return;
+        var btn = document.getElementById("tp-fold-" + key);
+        if (!btn) {
+          btn = document.createElement("button");
+          btn.type = "button"; btn.id = "tp-fold-" + key; btn.className = "tp-fold";
+          btn.addEventListener("click", function () {
+            folds[key] = !folds[key]; schedule();
+          });
+        }
+        if (btn.parentNode !== anchor.parentNode || btn.nextSibling !== anchor) {
+          anchor.parentNode.insertBefore(btn, anchor);
+        }
+        var open = !!folds[key];
+        setText(btn, (open ? L("إخفاء التفاصيل ▴", "Hide details ▴")
+                           : (label || L("تفاصيل ▾", "Details ▾"))));
+        btn.setAttribute("aria-expanded", open ? "true" : "false");
+        list.forEach(function (e) { e.classList.toggle("tp-hide", !open); });
+      }
+      function retry(fn, tries) {
+        tries = tries || 0;
+        if (fn()) return;
+        if (tries < 24) setTimeout(function () { retry(fn, tries + 1); }, 130);
+      }
+      function openFirstLesson() {
+        clickNav("المسار", "Path");
+        retry(function () {
+          var b = document.querySelector('.tk-lesson[data-lesson="a1-l1"]');
+          if (b) { b.click(); return true; }
+          return false;
+        });
+      }
+      function gotoAuth(labelAr, labelEn) {
+        clickNav("المزيد", "More");
+        retry(function () {
+          var btns = document.querySelectorAll("#root button");
+          for (var i = 0; i < btns.length; i++) {
+            var t = btns[i].textContent.trim();
+            if ((t === labelAr || t === labelEn) && !btns[i].closest(".tp-card")) {
+              btns[i].click(); return true;
+            }
+          }
+          return false;
+        });
+      }
+      function continueBtn() {
+        return document.querySelector("#rm-today [data-rm-continue]") ||
+               document.querySelector("#rm-path-top [data-rm-continue]");
+      }
+
+      /* ---------- global wording: short, Arabic, Latin digits ---------- */
+      var REPLACEMENTS = [
+        ["إنت بتتعلم كزائر، وتقدمك محفوظ على الجهاز ده بس. اعمل حساب مجاني عشان تقدمك يتبعك على كل أجهزتك.",
+         "تقدمك محفوظ على الجهاز ده بس."],
+        ["أنت في وضع الزائر: كل شيء يعمل وتقدمك محفوظ على هذا الجهاز. أنشئ حسابًا مجانيًا بالبريد الإلكتروني ليُحفظ تقدمك في السحابة ويتبعك على كل أجهزتك — وعند أول تسجيل دخول يُدمج تقدمك الحالي في حسابك دون أن يضيع شيء.",
+         "اعمل حساب عشان تقدمك يتبعك على كل أجهزتك."],
+        ["النهاردة اختبار تحديد مستوى بس، حوالي 10 دقائق. بعد ما تعرف مستواك، خطة كل يوم هتتوزع على وقتك اللي تختاره.",
+         "النهاردة اختبار تحديد المستوى بس."],
+        ["خطوة واحدة النهاردة وبعدها تبدأ المسار.", "خطوة واحدة النهاردة."],
+        ["اختبار قصير من 28 سؤال، وبعده تبدأ من أول درس يناسبك على المسار.",
+         "28 سؤالًا، وبعده تبدأ من الدرس اللي يناسبك."],
+        ["خط واحد بالترتيب: مستوى ← وحدة ← درس. الدرس بيفتح لما اللي قبله يخلص، والمستوى بيفتح بعد دروس اللي قبله الستة وتقييم نهايته (80%+).",
+         "امشِ بالترتيب. اللي بعده بيفتح لما تخلص اللي قبله."],
+        ["كل مستوى 6 دروس في 5 وحدات تعليمية. افتح أي مستوى عشان تشوف وحداته ومواضيعها وتقييم نهايته.",
+         "كل مستوى 6 دروس. افتحه عشان تشوف وحداته."],
+        ["وحدات كل مستوى وأهدافه", "وحدات المستويات"],
+        ["كلماتك المحفوظة للمراجعة الأول. «للمراجعة النهاردة» يعني جه وقت مراجعتها قبل ما تنساها، والنطق المكتوب بين // يوريك الكلمة بتتنطق إزاي.",
+         "كلماتك أولًا. المستحقة جه وقت مراجعتها."],
+        ["قاموسك فارغ. احفظ كلمات من الدروس وستظهر هنا مع جدول مراجعة.",
+         "لسه مفيش كلمات. احفظ من أي درس وهتظهر هنا."],
+        ["مفيش كلمات للمراجعة دلوقتي. احفظ كلمات جديدة من الدروس وارجع بعدين.",
+         "مفيش كلمات مستحقة دلوقتي."],
+        ["نفس الأسئلة للطرفين، والأسرع في الإجابة الصحيحة يأخذ النقطة",
+         "الأسرع في الإجابة الصحيحة ياخد النقطة."],
+        ["البوت تدريب بس: لا بيغيّر نقاط التحدي ولا صدارة الأسبوع.",
+         "البوت تدريب بس."],
+        ["نقاط التحدي (بتبدأ من 1000) هي تصنيفك العام، وXP التحدي بيحدد صدارة الأسبوع — وXP الدروس تقدمك في التعلم، دي غير دي.",
+         "نقاط التحدي تصنيفك ضد اللاعبين."],
+        ["XP بتزيد لما تخلّص دروس ومراجعات واختبارات، وهي مقياس تقدمك في التعلم. نقاط التحدي حاجة تانية: تصنيفك ضد اللاعبين في التحديات.",
+         "XP نقط تقدمك في التعلم."],
+        ["وضعك ممتاز. أكمل درسك التالي وحافظ على سلسلة أيامك.",
+         "كمّل درسك اللي جاي."],
+        ["مراجعة الوحدة والمستوى متاحة من شاشة المسار بجانب كل وحدة ومستوى.",
+         "مراجعة الوحدات من شاشة المسار."],
+        ["مفيش غلطات متسجلة لسه. كمّل درس وهتظهر هنا الحاجات اللي محتاجة مراجعة.",
+         "مفيش غلطات لسه."],
+        ["جارٍ تحميل منصة تعليم English A1–B2…", "لحظة… بنجهز درسك"],
+        ["Language", "اللغة"], ["Theme", "المظهر"], ["Accent", "النطق"],
+        ["British", "بريطاني"], ["American", "أمريكي"]
+      ];
+      function shortenWording(root) {
+        if (!root) return;
+        var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+          acceptNode: function (n) {
+            var p = n.parentNode;
+            if (!p || p.closest("script, style, textarea, input, select, option")) {
+              return NodeFilter.FILTER_REJECT;
+            }
+            return NodeFilter.FILTER_ACCEPT;
+          }
+        });
+        var xpGlossed = false, node;
+        while ((node = walker.nextNode())) {
+          var t = node.nodeValue;
+          if (!t) continue;
+          var next = t.replace(/[٠-٩]/g, function (d) {
+            return String("٠١٢٣٤٥٦٧٨٩".indexOf(d));
+          });
+          if (lang() === "ar") {
+            for (var i = 0; i < REPLACEMENTS.length; i++) {
+              if (next.indexOf(REPLACEMENTS[i][0]) !== -1) {
+                next = next.split(REPLACEMENTS[i][0]).join(REPLACEMENTS[i][1]);
+              }
+            }
+            /* Explain XP once, where it first appears on the screen. */
+            if (!xpGlossed && /\bXP\b/.test(next) &&
+                next.indexOf("نقط تقدمك") === -1 &&
+                !(node.parentNode.closest("p, li, span") &&
+                  node.parentNode.closest("p, li, span").textContent.indexOf("نقط تقدمك") !== -1) &&
+                !node.parentNode.closest(".tp-card, #lesson-vocab, #lesson-grammar, #lesson-reading")) {
+              next = next.replace(/\bXP\b/, "XP (نقط تقدمك)");
+              xpGlossed = true;
+            } else if (/\bXP\b/.test(next)) xpGlossed = true;
+          }
+          if (next !== t) node.nodeValue = next;
+        }
+      }
+
+      /* ---------- home: landing for guests, one goal for learners ---------- */
+      function enhanceHome(main) {
+        var hero = document.getElementById("cx-hero-card");
+        if (hero) hero.classList.add("tp-hide");
+        var today = document.getElementById("rm-today");
+        var st = state();
+        var brandNew = !st.profile.placementLevel && st.lessons.length === 0;
+        var guest = !signedIn();
+        var cont = today ? today.querySelector(".rm-continue") : null;
+        var contTitle = cont ? (cont.querySelector("b") || {}).textContent || "" : "";
+        var contSub = cont ? (cont.querySelector(".rm-continue-main > span:last-child") || {}).textContent || "" : "";
+        var doneCount = st.lessons.length;
+        var level = st.profile.placementLevel || "A1";
+        var levelDone = st.lessons.filter(function (l) {
+          return l.lessonId && l.lessonId.indexOf(level.toLowerCase() + "-") === 0;
+        }).length;
+        var firstDone = st.lessons.some(function (l) { return l.lessonId === "a1-l1"; });
+
+        var card = document.getElementById("tp-home");
+        if (!card) {
+          card = document.createElement("section");
+          card.id = "tp-home"; card.className = "tp-card";
+          main.insertBefore(card, main.firstChild);
+        } else if (card.parentNode !== main) {
+          main.insertBefore(card, main.firstChild);
+        }
+        var sig = [lang(), brandNew, guest, contTitle, contSub, doneCount,
+                   level, levelDone, st.profile.xp || 0, firstDone].join("|");
+        if (card.dataset.sig !== sig) {
+          card.dataset.sig = sig;
+          var guestDone = guest && firstDone
+            ? '<div class="tp-guest-done"><p>' +
+              L("خلصت أول درس ✓ اعمل حساب عشان تقدمك يتحفظ ويتبعك.",
+                "First lesson done ✓ Create an account so your progress is saved.") +
+              '</p><div class="tp-row">' +
+              '<button type="button" data-tp-auth="create">' + L("إنشاء حساب", "Create account") + "</button>" +
+              '<button type="button" class="ghost" data-tp-auth="login">' + L("تسجيل الدخول", "Log in") + "</button>" +
+              "</div></div>"
+            : "";
+          if (brandNew) {
+            card.innerHTML =
+              "<h1>" + L("اتعلم <bdi dir=\"ltr\">English</bdi> بخط واحد واضح من <bdi dir=\"ltr\">A1</bdi> لـ<bdi dir=\"ltr\">B2</bdi>",
+                         "Learn English on one clear line from A1 to B2") + "</h1>" +
+              '<p class="tp-line">' +
+              L("ابدأ بأول درس دلوقتي، من غير حساب. 25 دقيقة وتعرّف بنفسك.",
+                "Start with the first lesson now, no account. 25 minutes and you introduce yourself.") + "</p>" +
+              '<div class="tp-proof"><span>' + L("24 درس", "24 lessons") + "</span><span>" +
+              L("4 مستويات", "4 levels") + "</span><span>" +
+              L("كل درس 9 خطوات", "9 steps per lesson") + "</span></div>" +
+              '<button type="button" class="tp-primary" data-tp-first="1">' +
+              L("جرّب أول درس", "Try the first lesson") + "</button>" +
+              '<button type="button" class="tp-secondary" data-tp-placement="1">' +
+              L("أو اعرف مستواك الأول (28 سؤالًا)", "Or find your level first (28 questions)") + "</button>" +
+              guestDone;
+          } else {
+            var result = contSub.replace(/^القاعدة:\s*/, "").replace(/^Grammar:\s*/, "");
+            card.innerHTML =
+              "<h1>" + L("أذاكر إيه دلوقتي؟", "What do I study now?") + "</h1>" +
+              '<p class="tp-line"><b>' + esc(contTitle) + "</b>" +
+              (result ? "<br>" + L("هتستخدم: ", "You will use: ") + esc(result) : "") +
+              "<br>" + L("خلّصت " + doneCount + " من 24 درس · " + level + ": " + levelDone +
+                          " من 6 · " + (st.profile.xp || 0) + " XP (نقط تقدمك)",
+                        doneCount + " of 24 lessons · " + level + ": " + levelDone +
+                          " of 6 · " + (st.profile.xp || 0) + " XP") + "</p>" +
+              '<button type="button" class="tp-primary" data-tp-continue="1">' +
+              L("كمّل", "Continue") + "</button>" + guestDone;
+          }
+          var first = card.querySelector("[data-tp-first]");
+          if (first) first.addEventListener("click", openFirstLesson);
+          var place = card.querySelector("[data-tp-placement]");
+          if (place) place.addEventListener("click", function () {
+            var b = continueBtn(); if (b) b.click();
+          });
+          var contBtn = card.querySelector("[data-tp-continue]");
+          if (contBtn) contBtn.addEventListener("click", function () {
+            var b = continueBtn(); if (b) b.click();
+          });
+          card.querySelectorAll("[data-tp-auth]").forEach(function (b) {
+            b.addEventListener("click", function () {
+              if (b.dataset.tpAuth === "create") gotoAuth("إنشاء حساب", "Create account");
+              else gotoAuth("تسجيل الدخول", "Log in");
+            });
+          });
+        }
+        /* Plan, guest card and stats: one «تفاصيل» away. */
+        var extras = [];
+        if (today) extras.push(today);
+        main.querySelectorAll(":scope > section.cx-guest, :scope > div.grid, #cx-home-details")
+          .forEach(function (e) { extras.push(e); });
+        if (today) fold("home", today, extras);
+        fixPlanTotal(today);
+      }
+      /* Plan total must equal the sum of the tasks shown. */
+      function fixPlanTotal(today) {
+        if (!today) return;
+        var totalEl = today.querySelector(".rm-total");
+        if (!totalEl) return;
+        var mins = Array.prototype.map.call(
+          today.querySelectorAll(".rm-task-min"), function (e) {
+            return parseInt(e.textContent, 10) || 0;
+          });
+        if (!mins.length) return;
+        var sum = mins.reduce(function (a, b) { return a + b; }, 0);
+        setText(totalEl, L("المجموع " + sum + " دقيقة", "Total " + sum + " min"));
+      }
+
+      /* ---------- path: current level + next lesson, rest folded ---------- */
+      function enhancePath(main) {
+        var st = state();
+        var brandNew = !st.profile.placementLevel && st.lessons.length === 0;
+        var top = document.getElementById("rm-path-top");
+        if (top) {
+          var total = top.querySelector(".rm-total");
+          var curLv = st.profile.placementLevel || "A1";
+          var curDone = st.lessons.filter(function (l) {
+            return l.lessonId && l.lessonId.indexOf(curLv.toLowerCase() + "-") === 0;
+          }).length;
+          if (total && total.dataset.tpTotal !== st.lessons.length + curLv + curDone) {
+            total.dataset.tpTotal = st.lessons.length + curLv + curDone;
+            total.innerHTML = L("خلّصت " + st.lessons.length + " من 24 درس · <bdi dir=\"ltr\">" +
+              curLv + "</bdi>: " + curDone + " من 6",
+              st.lessons.length + " of 24 lessons · " + curLv + ": " + curDone + " of 6");
+          }
+        }
+        if (top && brandNew && !signedIn() && !top.querySelector("[data-tp-first]")) {
+          var b = document.createElement("button");
+          b.type = "button"; b.className = "tp-primary"; b.dataset.tpFirst = "1";
+          b.style.marginTop = "12px";
+          b.textContent = L("جرّب أول درس من غير حساب", "Try the first lesson, no account");
+          b.addEventListener("click", openFirstLesson);
+          top.appendChild(b);
+        }
+        var tracks = document.getElementById("tk-tracks");
+        if (tracks) {
+          var secs = Array.prototype.slice.call(tracks.querySelectorAll(".tk-lvl-sec"));
+          var current = secs.filter(function (s) {
+            return s.querySelector(".tk-lesson.next");
+          })[0] || secs.filter(function (s) {
+            return !s.classList.contains("locked") && !s.classList.contains("passed");
+          })[0];
+          var others = secs.filter(function (s) { return s !== current; });
+          tracks.querySelectorAll(".tk-lesson").forEach(function (lesson) {
+            var main2 = lesson.querySelector(".tk-lesson-main");
+            if (!main2) return;
+            var spans = main2.querySelectorAll(":scope > span");
+            var sub = spans[spans.length - 1];
+            if (!sub || sub.dataset.tpShort) return;
+            var m = sub.textContent.match(/~?\s*(\d+)\s*(?:دقيقة|min)/);
+            var mins = m ? "~" + m[1] + " " + L("دقيقة", "min") : "";
+            var status = lesson.classList.contains("done") ? L("خلصته ✓", "done ✓")
+              : lesson.classList.contains("next") ? L("ابدأ بيه", "start here")
+              : lesson.classList.contains("locked") ? "" : L("مفتوح", "open");
+            sub.dataset.tpShort = "1";
+            setText(sub, [mins, status].filter(Boolean).join(" · "));
+          });
+          var curriculum = document.getElementById("rm-curriculum");
+          var folded = others.concat([
+            tracks.querySelector(".tk-lens"), curriculum,
+            document.getElementById("tm-levels"),
+            document.getElementById("tk-levels-toggle")
+          ]);
+          main.querySelectorAll(":scope > div").forEach(function (d) {
+            if (d.querySelector(":scope > section[aria-label]") && d.id !== "tk-tracks" &&
+                !d.querySelector("#tk-tracks")) folded.push(d);
+          });
+          var anchor = curriculum || tracks.nextSibling;
+          if (anchor) {
+            fold("path", anchor, folded,
+                 L("تفاصيل المستويات والوحدات ▾", "Levels and units ▾"));
+          }
+          if (curriculum) {
+            curriculum.querySelectorAll(".rm-assess > p").forEach(function (p) {
+              if (p.dataset.tpShort) return;
+              var first = p.textContent.split(/(?<=[.!؟])\s/)[0];
+              if (first && first.length < p.textContent.length) {
+                p.dataset.tpShort = "1"; setText(p, first);
+              }
+            });
+          }
+        }
+      }
+
+      /* ---------- review / dictionary: action first, rest folded ---------- */
+      function enhanceReview(main) {
+        var sections = Array.prototype.slice.call(main.querySelectorAll(":scope > section"));
+        if (!sections.length) return;
+        var hero = sections[0];
+        hero.querySelectorAll("button").forEach(function (b) {
+          if (/راجع كلمات النهاردة|Review today's words/.test(b.textContent)) {
+            setText(b, b.textContent.replace("راجع كلمات النهاردة", "راجع المستحقة (جه وقتها)")
+                                     .replace("Review today's words", "Review due words"));
+          }
+          if (/مراجعة مختلطة|Mixed review/.test(b.textContent)) b.classList.add("tp-primary");
+        });
+        var rest = sections.slice(1);
+        if (rest.length) fold("review", rest[0], rest);
+      }
+      function enhanceDictionary(main) {
+        var note = document.getElementById("tk-dict-note");
+        if (note) setText(note, L("كلماتك أولًا. المستحقة جه وقت مراجعتها.",
+                                  "Your words first. Due words are ready to review."));
+        main.querySelectorAll("button").forEach(function (b) {
+          if (/راجع الآن|Review now/.test(b.textContent)) {
+            var c2 = b.textContent.match(/\((\d+)\)/);
+            setText(b, L("راجع المستحقة" + (c2 ? " (" + c2[1] + ")" : ""),
+                         "Review due" + (c2 ? " (" + c2[1] + ")" : "")));
+          }
+        });
+        /* Level/status filters fold away; search + your words stay. */
+        var filterBtn = Array.prototype.filter.call(
+          main.querySelectorAll("button"), function (b) {
+            return /^(الكل|All)$/.test(b.textContent.trim());
+          })[0];
+        if (filterBtn) {
+          var bar = filterBtn.parentNode;
+          while (bar && bar !== main && bar.querySelectorAll("button").length < 3) {
+            bar = bar.parentNode;
+          }
+          if (bar && bar !== main) fold("dict-filters", bar, [bar],
+                                        L("فلترة الكلمات ▾", "Filter words ▾"));
+        }
+      }
+
+      /* ---------- challenges: العب دلوقتي first, stats/board folded ---------- */
+      function enhanceChallenges() {
+        var page = document.getElementById("ch-page");
+        if (!page || page.hidden) return;
+        var wrap = page.querySelector(".ch-wrap") || page;
+        var cards = Array.prototype.slice.call(wrap.children);
+        var play = cards.filter(function (c) {
+          return /العب دلوقتي|Play now/.test(c.textContent);
+        })[0];
+        if (!play) return;
+        var topicLine = play.querySelector(".ch-dim");
+        if (topicLine && !topicLine.dataset.tpShort) {
+          topicLine.dataset.tpShort = "1";
+          setText(topicLine, topicLine.textContent.split("—")[0].trim());
+        }
+        play.querySelectorAll(".ch-note.warn").forEach(function (n) {
+          if (n.dataset.tpShort) return;
+          var c = n.textContent.match(/\((\d+)\/(\d+)\)/);
+          n.dataset.tpShort = "1";
+          setText(n, L("مقفل: خلّص درسي الوحدة دي الأول" + (c ? " (" + c[1] + "/" + c[2] + ")" : "") + ".",
+                       "Locked: finish both lessons in this unit first."));
+        });
+        var actions = play.querySelectorAll(".ch-actions .ch-btn, .ch-btn.ghost");
+        var anyEnabled = Array.prototype.some.call(actions, function (b) { return !b.disabled; });
+        if (!anyEnabled && !play.querySelector("[data-tp-first]")) {
+          var go = document.createElement("button");
+          go.type = "button"; go.className = "tp-primary"; go.dataset.tpFirst = "1";
+          go.style.marginTop = "12px";
+          go.textContent = L("كمّل درسك عشان يفتح التحدي", "Finish your lesson to unlock challenges");
+          go.addEventListener("click", function () {
+            var navBtn = document.querySelector(".app-nav .nav-btn");
+            if (navBtn) navBtn.click();
+          });
+          play.appendChild(go);
+        }
+        var folded = [];
+        play.querySelectorAll(".ch-note").forEach(function (n) {
+          if (!/مقفل|locked/i.test(n.textContent)) folded.push(n);
+        });
+        cards.forEach(function (c) {
+          if (c === play || c.classList.contains("ch-hero") ||
+              c.classList.contains("ch-pick")) return;
+          folded.push(c);
+        });
+        var pick = wrap.querySelector(".ch-pick");
+        var anchor = pick || folded[0];
+        if (anchor && folded.length) {
+          fold("challenges", anchor, folded,
+               L("تفاصيل: نقاطي والصدارة ▾", "Details: my score and leaderboard ▾"));
+        }
+      }
+
+      /* ---------- more: progress in one line, settings folded ---------- */
+      function enhanceMore(main) {
+        var st = state();
+        var card = document.getElementById("rm-more");
+        if (card) {
+          var p = card.querySelector(".rm-head-main > p");
+          if (p) {
+            var level = st.profile.placementLevel || "A1";
+            var levelDone = st.lessons.filter(function (l) {
+              return l.lessonId && l.lessonId.indexOf(level.toLowerCase() + "-") === 0;
+            }).length;
+            var moreSig = level + levelDone + st.lessons.length + (st.profile.xp || 0);
+            if (p.dataset.tpMore !== moreSig) {
+              p.dataset.tpMore = moreSig;
+              p.innerHTML = L("مستواك <bdi dir=\"ltr\">" + level + "</bdi>: " + levelDone +
+                                " من 6 · خلّصت " + st.lessons.length + " من 24 درس · <bdi dir=\"ltr\">" +
+                                (st.profile.xp || 0) + " XP</bdi> (نقط تقدمك)",
+                              "Level " + level + ": " + levelDone + " of 6 · " + st.lessons.length +
+                                " of 24 lessons · " + (st.profile.xp || 0) + " XP");
+            }
+          }
+          if (!card.querySelector("[data-tp-continue]")) {
+            var b = document.createElement("button");
+            b.type = "button"; b.className = "tp-primary"; b.dataset.tpContinue = "1";
+            b.style.marginTop = "14px";
+            var brandNew = !st.profile.placementLevel && st.lessons.length === 0;
+            b.textContent = brandNew ? L("جرّب أول درس", "Try the first lesson")
+                                     : L("كمّل درسك", "Continue your lesson");
+            b.addEventListener("click", function () {
+              if (brandNew) { openFirstLesson(); return; }
+              clickNav("الرئيسية", "Home");
+              retry(function () {
+                var c = continueBtn();
+                if (c) { c.click(); return true; }
+                return false;
+              });
+            });
+            card.appendChild(b);
+          }
+        }
+        var folded = [];
+        if (card) {
+          card.querySelectorAll(".rm-note, .rm-stats").forEach(function (e) { folded.push(e); });
+        }
+        main.querySelectorAll(":scope > section").forEach(function (s) {
+          var h = s.querySelector("h2, h3");
+          var t = h ? h.textContent : "";
+          if (/الإعدادات|Settings|تصفير|Reset/.test(t)) folded.push(s);
+        });
+        ["cx-more-planner", "cx-more-about"].forEach(function (id) {
+          var e = document.getElementById(id);
+          if (e) folded.push(e);
+        });
+        var anchor = folded.filter(function (e) { return e.parentNode === main; })[0] ||
+                     folded[0];
+        if (anchor && folded.length) fold("more", anchor, folded);
+      }
+
+      /* ---------- lesson: situation first, words in sentences ---------- */
+      function enhanceLesson(main) {
+        var header = main.querySelector("header");
+        var rm = document.getElementById("rm-lesson");
+        var stepIdx = parseInt(document.documentElement.dataset.rmStepView || "0", 10);
+        if (header && rm) {
+          var crumbs = rm.querySelectorAll(".rm-crumbs .rm-chip");
+          var posChip = crumbs[2] ? crumbs[2].textContent.trim() : "";
+          var obj = rm.querySelector(".rm-lesson-obj li");
+          var ps = header.querySelectorAll("p");
+          if (ps[0] && posChip && ps[0].textContent.indexOf(posChip) === -1) {
+            var m = ps[0].textContent.match(/(A1|A2|B1|B2)/);
+            var mins = ps[0].textContent.match(/(\d+)\s*(?:دقيقة|min)/);
+            setText(ps[0], (m ? m[1] + " · " : "") + posChip +
+              (mins ? " · " + mins[1] + " " + L("دقيقة", "min") : ""));
+          }
+          if (ps[1] && obj) {
+            setText(ps[1], L("النتيجة: ", "Result: ") + obj.textContent.trim());
+            ps[1].setAttribute("dir", lang() === "ar" ? "rtl" : "ltr");
+          }
+          var folded = [rm.querySelector(".rm-crumbs"),
+                        rm.querySelector(".rm-lesson-obj"),
+                        rm.querySelector(".rm-lesson-nav")];
+          var steps = rm.querySelector(".rm-steps9");
+          if (steps) fold("lesson-head", steps, folded,
+                          L("تفاصيل الدرس ▾", "Lesson details ▾"));
+          var note = rm.querySelector(".rm-step-note");
+          if (note && !note.dataset.tpShort) {
+            var strong = note.querySelector("b");
+            if (strong) {
+              note.dataset.tpShort = "1";
+              note.textContent = "";
+              note.appendChild(strong);
+            }
+          }
+        }
+        /* Step 1 opens with the situation + words inside sentences. */
+        var grid = null;
+        main.querySelectorAll(":scope > div").forEach(function (d) {
+          if (d.querySelector(":scope > section#lesson-vocab")) grid = d;
+        });
+        var existing = document.getElementById("tp-situation");
+        if (stepIdx !== 0 || !grid) {
+          if (existing) existing.classList.add("tp-hide");
+          return;
+        }
+        var speaking = document.getElementById("lesson-speaking");
+        var scenario = "";
+        if (speaking) {
+          var paras = Array.prototype.map.call(
+            speaking.querySelectorAll("p"), function (p) { return p.textContent.trim(); });
+          scenario = paras.filter(function (t) {
+            return t.length > 25 && t.length < 240 &&
+              !/معايير|قيّم نفسك|تقييم ذاتي|self-assessment|criteria/i.test(t);
+          }).sort(function (a, b) {
+            var score = function (t) {
+              return (/قابلت|أنت في|اسأل|تدرّب على الحوار|You meet|You are/.test(t) ? 2 : 0) +
+                     (/[\u0600-\u06FF]/.test(t) === (lang() === "ar") ? 1 : 0);
+            };
+            return score(b) - score(a) || a.length - b.length;
+          })[0] || "";
+        }
+        var vocab = document.getElementById("lesson-vocab");
+        var examples = [];
+        if (vocab) {
+          vocab.querySelectorAll("p, li").forEach(function (e) {
+            var t = e.textContent.trim();
+            if (examples.length < 3 && /^[A-Z][A-Za-z ,.'!?-]{8,70}[.!?]$/.test(t) &&
+                examples.indexOf(t) === -1) examples.push(t);
+          });
+        }
+        if (!scenario && !examples.length) return;
+        var sig = scenario + "|" + examples.join("|");
+        if (!existing) {
+          existing = document.createElement("section");
+          existing.id = "tp-situation"; existing.className = "tp-situation";
+          grid.parentNode.insertBefore(existing, grid);
+        } else if (existing.parentNode !== grid.parentNode) {
+          grid.parentNode.insertBefore(existing, grid);
+        }
+        existing.classList.remove("tp-hide");
+        if (existing.dataset.sig !== sig) {
+          existing.dataset.sig = sig;
+          existing.innerHTML =
+            "<h3>" + L("الموقف الأول", "The situation first") + "</h3>" +
+            (scenario ? "<p>" + esc(scenario) + "</p>" : "") +
+            (examples.length
+              ? "<ul>" + examples.map(function (e) {
+                  return '<li dir="ltr"><bdi dir="ltr">' + esc(e) + "</bdi></li>";
+                }).join("") + "</ul>"
+              : "");
+        }
+      }
+
+      /* ---------- auth / placement: form first, long text folded ---------- */
+      function enhanceSimple(main) {
+        var long = Array.prototype.filter.call(
+          main.querySelectorAll(":scope > section p, :scope > div p"), function (p) {
+            return p.textContent.trim().length > 150 && !p.closest("#rm-today, #rm-curriculum");
+          });
+        if (long.length) fold("simple", long[0], long);
+      }
+
+      function rewards() {
+        var st = state();
+        var xp = st.profile.xp || 0, done = st.lessons.length;
+        if (prevXp !== null && xp > prevXp) {
+          toast("+" + (xp - prevXp) + " XP " + L("(نقط تقدمك) ✓", "✓"));
+        } else if (prevDone !== null && done > prevDone) {
+          toast(L("درس خلص ✓", "Lesson done ✓"));
+          if (!signedIn() && !guestPromptShown &&
+              st.lessons.some(function (l) { return l.lessonId === "a1-l1"; })) {
+            guestPromptShown = true;
+            setTimeout(function () {
+              toast(L("اعمل حساب عشان تقدمك يتحفظ", "Create an account to save your progress"));
+            }, 2800);
+          }
+        }
+        prevXp = xp; prevDone = done;
+      }
+
+      function enhance() {
+        rewards();
+        enhanceChallenges();
+        var main = mainEl();
+        if (!main) return;
+        shortenWording(main);
+        var page = document.getElementById("ch-page");
+        if (page && !page.hidden) { shortenWording(page); return; }
+        if (main.querySelector(".lesson-sections")) { enhanceLesson(main); return; }
+        var tab = tabLabel();
+        var isAuth = !!main.querySelector('input[type="password"]');
+        if (isAuth) { enhanceSimple(main); return; }
+        if (/الرئيسية|Home/.test(tab)) enhanceHome(main);
+        else if (/المسار|Path/.test(tab)) {
+          if (document.getElementById("tk-tracks")) enhancePath(main);
+          else enhanceSimple(main);
+        }
+        else if (/المراجعة|Revision/.test(tab)) enhanceReview(main);
+        else if (/قاموسي|Dictionary/.test(tab)) enhanceDictionary(main);
+        else if (/المزيد|More/.test(tab)) enhanceMore(main);
+      }
+      var queued = false;
+      function schedule() {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(function () {
+          queued = false;
+          try { enhance(); } catch (e) { /* never break the app */ }
+        });
+      }
+      document.addEventListener("click", function (e) {
+        var next = e.target.closest && e.target.closest(".tm-next");
+        if (next) toast(L("خطوة خلصت ✓ كمّل", "Step done ✓ Keep going"));
+      }, true);
+      var observer = new MutationObserver(schedule);
+      function init() {
+        schedule();
+        observer.observe(document.body, { childList: true, subtree: true });
         setInterval(schedule, 1500);
       }
       if (document.readyState === "loading") {
